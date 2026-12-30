@@ -10,8 +10,17 @@ subtickets, comments, attachments, dependencies and labels, all stored in a
 database on your Mac. The separate `forge` CLI gives agents and scripts the same
 data as JSON.
 
-Forge needs a Mac with Apple Silicon and macOS 27. There is no release to install
-yet, so for now you build it from source.
+## Install
+
+Forge needs a Mac with Apple Silicon, macOS 27 or newer, and [Homebrew](https://brew.sh).
+
+```sh
+brew install --cask danjsef/tap/forge-app
+```
+
+macOS blocks Forge the first time, and you approve it once in System Settings. The
+[installation guide](docs/installation.md#approve-forge-once) shows the steps, and covers
+upgrading, uninstalling and Foundry's `forge` command.
 
 ## Build and run from source
 
@@ -25,8 +34,9 @@ npm install
 npm run tauri dev
 ```
 
-This starts a debug build with its own development data. To build the app and a
-DMG instead, see [Build the app and DMG](#build-the-app-and-dmg). Work groups also
+This starts a debug build with its own development data. To install the current
+source as an app beside a release, see
+[Forge Dev](docs/installation.md#developer-install-forge-dev). Work groups also
 need Claude Code or Pi, see the
 [installation guide](docs/installation.md#pi-and-node-for-work-groups), and the CLI
 beside the debug app: run `cargo build -p forge-cli` first.
@@ -108,24 +118,7 @@ Judge scale against this load:
 - Repositories of up to about 100,000 commits and 50,000 tracked files.
 - A diff larger than a few megabytes is shown cut off with a note rather than loaded in full. This limit is intended behaviour.
 
-## Build the app and DMG
-
-On Apple Silicon macOS 27.0, build and verify the app and DMG with:
-
-```sh
-npm run release:macos
-```
-
-This needs the "Forge Release Signing" certificate, which only the operator has.
-
-The operator ships a release with one command. It sets the version, builds, verifies
-and, after a yes, publishes the DMG and updates the Homebrew cask from
-`homebrew/Casks/forge-app.rb`. Nothing else changes the version. `--dry-run`
-publishes nothing; after a failure, run the same command again.
-
-```sh
-npm run publish:release -- 1.2.3 --dry-run
-```
+## Build and publish
 
 To build the current source and install it as Forge Dev, or update it, with its
 CLI linked at `~/.local/bin/forge`:
@@ -134,18 +127,11 @@ CLI linked at `~/.local/bin/forge`:
 npm run install:dev
 ```
 
-To build Forge Dev without installing it:
+To build Forge Dev without installing it, run `npm run build:developer`. Both sign
+with Forge's certificate when it is in your keychain, and ad hoc otherwise.
 
-```sh
-npm run build:developer
-```
-
-Both sign with that certificate when it is in your keychain, and ad hoc otherwise.
-
-The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
-runs host checks against the actual artifacts. See the
-[installation guide](docs/installation.md) for what the developer install changes
-and for PATH setup.
+Only the operator, who has that certificate, can build and publish a release. See
+[publishing a release](docs/installation.md#for-the-operator-publish-a-release).
 
 Visual acceptance uses browser captures and comparisons. The macOS GUI suite
 and its release gates are retired. See the [verification policy](docs/testing/verification-policy.md)
