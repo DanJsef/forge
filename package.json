@@ -22,6 +22,8 @@
     "generate:notices": "node scripts/generate-notices.mjs",
     "release:macos": "scripts/build-release.sh",
     "install:dev": "scripts/install-dev.sh",
+    "build:developer": "scripts/build-developer.sh",
+    "test:release-signing": "scripts/test-release-signing.sh",
     "tauri": "tauri",
     "dev:preview": "vite --mode preview --host 127.0.0.1 --port 1421",
     "test:preview-build": "npm run build && node scripts/check-preview-build.mjs",

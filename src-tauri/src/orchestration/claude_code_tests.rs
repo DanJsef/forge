@@ -64,6 +64,7 @@ impl Fixture {
         ClaudeCode {
             search: self.search(path, common),
             data_dir: None,
+            agent_cli: Default::default(),
         }
     }
     fn args(&self, bin: &Path) -> Vec<Vec<String>> {

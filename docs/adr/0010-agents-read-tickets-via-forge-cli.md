@@ -19,4 +19,4 @@ Rejected:
 
 Consequences: work groups now require the `forge` CLI on the operator's resolved desktop `PATH`, and `docs/testing/verification-policy.md` drops `criterion-N` `Forge-Input` examples. Reviewers still need `Read` access to attachment paths under `<FORGE_DATA_DIR>/attachments/` outside the worktree.
 
-Amended by [ADR 0019](0019-homebrew-cask-signed-with-our-own-certificate.md): a release and a developer build can be installed on one Mac, so each app gives the agents it starts its own bundled `forge` CLI instead of whichever `forge` comes first on the desktop `PATH`. Preflight checks that the agents' `forge` is that one.
+Amended by [ADR 0019](0019-homebrew-cask-signed-with-our-own-certificate.md): a release and a developer build can be installed on one Mac, so each app gives the agents it starts its own bundled `forge` CLI instead of whichever `forge` comes first on the desktop `PATH`. Preflight checks that the agents' `forge` is that one, so work groups no longer require `forge` on the desktop `PATH`.

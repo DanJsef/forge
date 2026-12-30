@@ -27,8 +27,9 @@ npm run tauri dev
 
 This starts a debug build with its own development data. To build the app and a
 DMG instead, see [Build the app and DMG](#build-the-app-and-dmg). Work groups also
-need Claude Code or Pi, and `forge` on your PATH: see the
-[installation guide](docs/installation.md#pi-and-node-for-work-groups).
+need Claude Code or Pi, see the
+[installation guide](docs/installation.md#pi-and-node-for-work-groups), and the CLI
+beside the debug app: run `cargo build -p forge-cli` first.
 
 ## Contributing
 
@@ -109,11 +110,13 @@ Judge scale against this load:
 
 ## Build the app and DMG
 
-On Apple Silicon macOS 27.0, build and verify the ad-hoc-signed app and DMG with:
+On Apple Silicon macOS 27.0, build and verify the app and DMG with:
 
 ```sh
 npm run release:macos
 ```
+
+This needs the "Forge Release Signing" certificate, which only the operator has.
 
 To build the current source and install it as Forge Dev, or update it, with its
 CLI linked at `~/.local/bin/forge`:
@@ -121,6 +124,14 @@ CLI linked at `~/.local/bin/forge`:
 ```sh
 npm run install:dev
 ```
+
+To build Forge Dev without installing it:
+
+```sh
+npm run build:developer
+```
+
+Both sign with that certificate when it is in your keychain, and ad hoc otherwise.
 
 The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
 runs host checks against the actual artifacts. See the

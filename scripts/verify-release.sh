@@ -7,6 +7,8 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 source "$ROOT/release.env"
 # shellcheck disable=SC1091
 source "$ROOT/scripts/release-runtime.sh"
+# shellcheck disable=SC1091
+source "$ROOT/scripts/release-signing.sh"
 
 APP=$1
 DMG=$2
@@ -30,19 +32,10 @@ if pgrep -f -x -- "$DESKTOP" >/dev/null; then
   exit 1
 fi
 
-verify_ad_hoc_signature() {
-  local path=$1 details
-  codesign --verify --strict --verbose=2 "$path"
-  details=$(codesign -dv --verbose=4 "$path" 2>&1)
-  printf '%s\n' "$details"
-  grep -qx 'Signature=adhoc' <<<"$details"
-  grep -qx 'TeamIdentifier=not set' <<<"$details"
-}
-
-verify_ad_hoc_signature "$CLI"
-verify_ad_hoc_signature "$DESKTOP"
+forge_verify_signer "$CLI"
+forge_verify_signer "$DESKTOP"
 codesign --verify --deep --strict --verbose=2 "$APP"
-verify_ad_hoc_signature "$APP"
+forge_verify_signer "$APP"
 hdiutil verify "$DMG"
 
 DATA_DIR=$(mktemp -d "${TMPDIR:-/tmp}/forge-release-data.XXXXXX")
@@ -61,6 +54,8 @@ trap cleanup EXIT HUP INT TERM
 
 hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT_DIR" "$DMG" >/dev/null
 [[ -x "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" ]]
+forge_verify_signer "$MOUNT_DIR/Forge.app/Contents/MacOS/forge"
+forge_verify_signer "$MOUNT_DIR/Forge.app"
 cmp "$ROOT/LICENSE" "$MOUNT_DIR/Forge.app/Contents/Resources/LICENSE"
 cmp "$ROOT/target/third-party-notices.txt" "$MOUNT_DIR/Forge.app/Contents/Resources/third-party-notices.txt"
 MOUNTED_VERSION=$(FORGE_ENV=test FORGE_DATA_DIR="$EMPTY_DIR" "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" version)
