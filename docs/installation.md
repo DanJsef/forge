@@ -154,6 +154,10 @@ absolute desktop PATH entries; no global environment is changed. Native Pi still
 owns authentication, configuration and worktree trust. Discovery is not a sandbox,
 a provider test, or automatic installation/update of Pi or Node.
 
+For Claude models in Pi, use an Anthropic API key or a supported cloud provider, such as
+Amazon Bedrock. To use a Claude subscription, choose Claude Code as the agent runtime
+instead; see [Build and runtime requirements](#build-and-runtime-requirements).
+
 ### If Forge retains a worktree
 
 Inspect the path in the group warning before removing anything manually. Clean
