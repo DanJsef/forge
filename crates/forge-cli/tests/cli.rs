@@ -1025,6 +1025,46 @@ fn version_is_offline_and_separates_release_identity_from_compatibility_versions
 }
 
 #[test]
+fn a_developer_build_names_its_kind_and_commit() {
+    let data = TempDir::new().unwrap();
+    let (_, version, _) = output_json(forge(data.path()).arg("version"));
+
+    assert_eq!(version["data"]["kind"], "developer");
+    let commit = version["data"]["commit"].as_str().unwrap();
+    assert!(commit.len() >= 7 && commit.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    assert!(version["data"]["uncommitted_changes"].is_boolean());
+}
+
+#[test]
+fn a_developer_build_keeps_its_data_folders_and_overrides() {
+    let home = TempDir::new().unwrap();
+    let support = home.path().join("Library/Application Support");
+    let list = |environment: &[(&str, &std::path::Path)]| {
+        let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_forge"));
+        command
+            .env_remove("FORGE_ENV")
+            .env_remove("FORGE_DATA_DIR")
+            .env("HOME", home.path())
+            .envs(environment.iter().copied())
+            .args(["project", "list"]);
+        assert_eq!(output_json(&mut command).0, 0);
+    };
+
+    // Tests run a debug build, which keeps its isolated store.
+    list(&[]);
+    assert!(support.join("Forge/development/forge.sqlite3").exists());
+    assert!(!support.join("Forge/forge.sqlite3").exists());
+
+    list(&[("FORGE_ENV", "production".as_ref())]);
+    assert!(support.join("Forge/forge.sqlite3").exists());
+    assert!(!support.join("dev.danieljosef.forge").exists());
+
+    let chosen = home.path().join("chosen");
+    list(&[("FORGE_DATA_DIR", &chosen)]);
+    assert!(chosen.join("forge.sqlite3").exists());
+}
+
+#[test]
 fn workflows_are_out_of_reach_of_the_cli() {
     let data = tempfile::tempdir().unwrap();
     let (_, schema, _) = output_json(forge(data.path()).arg("schema"));

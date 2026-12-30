@@ -115,7 +115,7 @@ another app copy, or rely on automatic discovery.
 If replacement is interrupted, reinstall the **complete bundle** before using
 either executable. Do not assemble a mixed release from individual files.
 
-Forge data remains at `~/Library/Application Support/Forge/forge.sqlite3` and
+Forge data remains at `~/Library/Application Support/dev.danieljosef.forge/forge.sqlite3` and
 is not selected by the app location. Setup never accesses it.
 
 ### Work Groups workflow upgrades
@@ -145,7 +145,8 @@ update and restart all paired copies. No downgrade conversion is provided.
 3. Remove `~/.local/bin/forge` only if it is Forge's link to
    `~/Applications/Forge.app/Contents/MacOS/forge`.
 
-Do not remove `~/Library/Application Support/Forge` or WebKit's Forge website
+Do not remove `~/Library/Application Support/dev.danieljosef.forge`, the developer
+build's `~/Library/Application Support/Forge` or WebKit's Forge website
 data when removing the application. Those locations hold domain data and local
 navigation preferences. Reinstall the complete compatible app bundle and run
 its setup tool again; the retained store and preferences are then available to

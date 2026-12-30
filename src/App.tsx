@@ -11,7 +11,7 @@ import { StartBlockerContext, type LaunchForm } from './StartWorkGroup';
 import { Workbench } from './Workbench';
 import { attentionCount, isLiveGroup } from './WorkGroupsOverview';
 import { useReread } from './useWorkGroupQueue';
-import type { CreateProject, Project, ProjectTicketCount, RenameProject } from './generated/contracts';
+import type { CreateProject, Project, ProjectTicketCount, ReleaseIdentity, RenameProject } from './generated/contracts';
 import { errorMessage } from './errorMessage';
 import { loadNavigationPreferences, saveNavigationPreferences, type ProjectPreferences } from './preferences';
 import { CommandPalette, projectsSection } from './CommandPalette';
@@ -70,6 +70,11 @@ type Action =
   | { type: 'mutation-succeeded'; project: Project; pending: PendingRequest }
   | { type: 'keep-refreshed-project-draft' }
   | { type: 'close-dialog' };
+
+function buildLabel({ kind, release, commit, uncommitted_changes }: ReleaseIdentity) {
+  const name = kind === 'release' ? 'Forge' : 'Forge Dev';
+  return [`${name} ${release}`, commit, uncommitted_changes && 'uncommitted changes'].filter(Boolean).join(' · ');
+}
 
 const noneBlocked: Record<string, number> = {};
 const noneUnreadable: UnreadableGroup[] = [];
@@ -382,6 +387,12 @@ export function App({
     },
     [api],
   );
+  const [identity, setIdentity] = useState<ReleaseIdentity>();
+  useEffect(() => {
+    // Without an answer the rail leaves the version out.
+    api.releaseIdentity().then(setIdentity, () => {});
+  }, [api]);
+
   const refresh = useCallback(() => readProjects(false), [readProjects]);
   const refreshProject = useCallback(() => {
     const result = readProjects(true);
@@ -713,6 +724,7 @@ export function App({
             <Icon name="help" />
             Keyboard shortcuts
           </button>
+          {identity && <small className="rail-version">{buildLabel(identity)}</small>}
         </div>
       </aside>
 

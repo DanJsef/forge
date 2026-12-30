@@ -1195,6 +1195,11 @@ fn safe_external_url(value: &str) -> Result<tauri::Url, String> {
 }
 
 #[tauri::command]
+fn release_identity() -> forge_core::ReleaseIdentity {
+    forge_core::release_identity()
+}
+
+#[tauri::command]
 async fn open_external_url(app: AppHandle, url: String) -> Result<(), String> {
     app.opener()
         .open_url(safe_external_url(&url)?, None::<&str>)
@@ -1332,6 +1337,10 @@ pub fn run() {
     let refresh_store = store.clone();
     let desktop_path = orchestration::login_shell_path();
     orchestration::use_desktop_path(desktop_path.clone());
+    let mut context = tauri::generate_context!();
+    for window in &mut context.config_mut().app.windows {
+        window.title = forge_core::BUILD_KIND.app_name().into();
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(AppState {
@@ -1361,6 +1370,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            release_identity,
             project_workflows,
             workflow_starting_points,
             create_workflow,
@@ -1485,7 +1495,7 @@ pub fn run() {
             add_dependency,
             remove_dependency
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("Forge desktop runtime failed");
     app.run(handle_run_event);
 }

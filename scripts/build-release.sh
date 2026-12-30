@@ -9,6 +9,8 @@ cd "$ROOT"
 
 # shellcheck disable=SC1091
 source "$ROOT/release.env"
+# The only place that makes a release; every other build is a developer build.
+export FORGE_BUILD_KIND=release
 export MACOSX_DEPLOYMENT_TARGET="$MINIMUM_MACOS_VERSION"
 export PATH="$HOME/.cargo/bin:$PATH"
 
@@ -22,7 +24,7 @@ VERIFY_LOG="$LOG_DIR/verify.log"
 : > "$VERIFY_LOG"
 
 CONFIG="$ROOT/target/release-tauri-config.json"
-printf '{"bundle":{"macOS":{"bundleVersion":"%s","minimumSystemVersion":"%s"}}}\n' \
+printf '{"productName":"Forge","identifier":"dev.danieljosef.forge","bundle":{"macOS":{"bundleVersion":"%s","minimumSystemVersion":"%s"}}}\n' \
   "$BUILD_ID" "$MINIMUM_MACOS_VERSION" > "$CONFIG"
 
 {
@@ -33,7 +35,8 @@ printf '{"bundle":{"macOS":{"bundleVersion":"%s","minimumSystemVersion":"%s"}}}\
 npm run test:setup 2>&1 | tee "$SETUP_LOG"
 
 APP="$ROOT/target/$RELEASE_TARGET/release/bundle/macos/Forge.app"
-DMG=$(find "$ROOT/target/$RELEASE_TARGET/release/bundle/dmg" -maxdepth 1 -name '*.dmg' -print -quit)
+VERSION=$(awk -F'"' '/^version = / { print $2; exit }' "$ROOT/Cargo.toml")
+DMG="$ROOT/target/$RELEASE_TARGET/release/bundle/dmg/Forge_${VERSION}_aarch64.dmg"
 "$ROOT/scripts/verify-release.sh" "$APP" "$DMG" 2>&1 | tee "$VERIFY_LOG"
 
 printf 'Raw release logs retained in %s\n' "$LOG_DIR"
