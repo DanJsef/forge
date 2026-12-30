@@ -349,6 +349,7 @@
 /* The queue and the paused card stack before their column gets too thin for two. */
 @media (max-width: 1199px) {
   .landing-pair { grid-template-columns: minmax(0, 1fr); }
+  .landing-chapter > div:first-child > h2 { font-size: var(--display-caption-narrow); }
 }
 
 /* ---------- Narrow screens: one column, smaller display type ---------- */
