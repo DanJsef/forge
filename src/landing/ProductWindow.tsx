@@ -3,6 +3,7 @@
 // (prototype/landing@f2a1574). App hook classes with no style rule (work-item, assignment-activity) are left out so
 // the class-name guard holds. Decorative: `inert` keeps it out of focus; the film's captions carry the meaning.
 import type { ReactNode } from 'react';
+import appIcon from '../../src-tauri/icons/app-icon.svg';
 import { Icon } from '../Icon';
 import { subtickets, type Frame, type Message } from './story';
 
@@ -22,7 +23,7 @@ function Rail({ page, attention }: { page: string; attention: boolean }) {
   return (
     <aside className="project-rail pw-rail">
       <div className="brand-row">
-        <span className="brand-mark">F</span>
+        <img className="brand-mark" src={appIcon} alt="" />
         <span>Forge</span>
       </div>
       <button className="list-row rail-search">
