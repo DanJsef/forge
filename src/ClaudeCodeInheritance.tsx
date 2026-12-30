@@ -1,9 +1,32 @@
-import type { ClaudeCodePreflight } from './generated/orchestration';
+import type { ClaudeCodeAuthentication, ClaudeCodePreflight } from './generated/orchestration';
+
+const cloudProviders: Record<string, string> = {
+  bedrock: 'Amazon Bedrock',
+  vertex: "Google Cloud's Agent Platform",
+  foundry: 'Microsoft Foundry',
+};
+
+function authenticationLabel({ kind, source }: ClaudeCodeAuthentication) {
+  const identifier = <code>{source}</code>;
+  switch (kind) {
+    case 'cloud_provider':
+      return cloudProviders[source ?? ''] ?? <>Cloud provider ({identifier})</>;
+    case 'api_key':
+      return <>API key ({identifier})</>;
+    case 'api_key_over_subscription':
+      return <>API key ({identifier}), used instead of your Claude subscription</>;
+    case 'token':
+      return <>Token ({identifier})</>;
+    case 'subscription':
+      return 'Claude subscription';
+  }
+}
 
 /** What a Claude Code agent started in the checked directory loads from the operator's Claude Code. */
 export function ClaudeCodeInheritance({ report }: { report: ClaudeCodePreflight }) {
   return (
     <div role="group" aria-label="Claude Code inheritance">
+      {report.authentication && <p>Authentication: {authenticationLabel(report.authentication)}</p>}
       <p>
         Claude Code agents load these in <code>{report.repository}</code>:
       </p>

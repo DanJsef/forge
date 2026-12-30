@@ -222,6 +222,11 @@ fn preflight_fails_closed_on_unusable_configuration() {
     let cases = [
         ("account", json!({"initialize": {"account": {}}}), "not signed in"),
         (
+            "signed-out",
+            json!({"initialize": {"account": {"tokenSource": "none", "apiProvider": "firstParty"}}}),
+            "`env` block of `~/.claude/settings.json`",
+        ),
+        (
             "version",
             json!({"initialize": {"claude_code_version": "2.1.0"}}),
             "older than the minimum",
@@ -316,6 +321,105 @@ fn preflight_fails_closed_on_unusable_configuration() {
         .preflight(f.root.path().to_str().unwrap(), &mut steps);
     assert!(report.problems.is_empty(), "{:?}", report.problems);
     assert!(report.steps.iter().all(|r| r.problems.is_empty()), "{:?}", report.steps);
+}
+
+/// The `account` shapes `claude` 2.1.358 reported for each configured method (FG-393).
+#[test]
+fn preflight_accepts_every_configured_authentication_and_reports_the_active_one_without_values() {
+    use super::ClaudeCodeAuthenticationKind::{ApiKey, ApiKeyOverSubscription, CloudProvider, Subscription, Token};
+    let f = Fixture::new();
+    let cases = [
+        (
+            json!({"email": "user@example.invalid", "organization": "Example Org", "subscriptionType": "Example Plan", "apiProvider": "firstParty"}),
+            Subscription,
+            None,
+        ),
+        (
+            json!({"tokenSource": "none", "apiKeySource": "ANTHROPIC_API_KEY", "apiProvider": "firstParty"}),
+            ApiKey,
+            Some("ANTHROPIC_API_KEY"),
+        ),
+        (
+            json!({"tokenSource": "apiKeyHelper", "apiKeySource": "apiKeyHelper"}),
+            ApiKey,
+            Some("apiKeyHelper"),
+        ),
+        (
+            json!({"tokenSource": "ANTHROPIC_AUTH_TOKEN"}),
+            Token,
+            Some("ANTHROPIC_AUTH_TOKEN"),
+        ),
+        (
+            json!({"tokenSource": "CLAUDE_CODE_OAUTH_TOKEN"}),
+            Token,
+            Some("CLAUDE_CODE_OAUTH_TOKEN"),
+        ),
+        (json!({"apiProvider": "bedrock"}), CloudProvider, Some("bedrock")),
+        (json!({"apiProvider": "vertex"}), CloudProvider, Some("vertex")),
+        (json!({"apiProvider": "foundry"}), CloudProvider, Some("foundry")),
+        (
+            json!({"tokenSource": "claude.ai", "apiKeySource": "ANTHROPIC_API_KEY", "organization": "Example Org"}),
+            ApiKeyOverSubscription,
+            Some("ANTHROPIC_API_KEY"),
+        ),
+        (
+            json!({"tokenSource": "ANTHROPIC_AUTH_TOKEN", "apiKeySource": "ANTHROPIC_API_KEY"}),
+            Token,
+            Some("ANTHROPIC_AUTH_TOKEN"),
+        ),
+        (
+            json!({"tokenSource": "CLAUDE_CODE_OAUTH_TOKEN", "apiKeySource": "ANTHROPIC_API_KEY"}),
+            ApiKey,
+            Some("ANTHROPIC_API_KEY"),
+        ),
+    ];
+    for (index, (account, kind, source)) in cases.into_iter().enumerate() {
+        let name = format!("account-{index}");
+        let mut scenario = ready(&f.root.path().join(&name));
+        scenario["initialize"]["account"] = account.clone();
+        let bin = f.claude(&name, scenario);
+        let report = f
+            .claude_code(&[&bin], vec![])
+            .preflight(f.root.path().to_str().unwrap(), &mut []);
+        assert_eq!(report.problems, Vec::<String>::new(), "{account}");
+        let saved = serde_json::to_string(&report).unwrap();
+        let active = report.authentication.unwrap();
+        assert_eq!((active.kind, active.source.as_deref()), (kind, source), "{account}");
+        assert!(
+            !saved.contains("user@example.invalid") && !saved.contains("Example Org"),
+            "{saved}"
+        );
+    }
+}
+
+#[test]
+fn a_preflight_saved_before_authentication_was_recorded_still_loads() {
+    let saved = json!({
+        "repository": "/repo", "installation": null, "hooks": [], "mcp_servers": [], "skills": [], "steps": [],
+        "problems": [],
+    });
+    let report: super::ClaudeCodePreflight = serde_json::from_value(saved).unwrap();
+    assert!(report.authentication.is_none());
+}
+
+/// Agents and command steps share this environment.
+#[test]
+fn the_agent_environment_sets_path_and_keeps_claude_authentication() {
+    let mut command = std::process::Command::new("/bin/sh");
+    command
+        .args([
+            "-c",
+            "echo \"$PATH $ANTHROPIC_API_KEY $ANTHROPIC_AUTH_TOKEN $CLAUDE_CODE_OAUTH_TOKEN\"",
+        ])
+        .env("ANTHROPIC_API_KEY", "key")
+        .env("ANTHROPIC_AUTH_TOKEN", "token")
+        .env("CLAUDE_CODE_OAUTH_TOKEN", "oauth");
+    super::claude_code::agent_environment(&mut command, "/resolved/bin".as_ref());
+    let output = command.output().unwrap();
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        "/resolved/bin key token oauth\n"
+    );
 }
 
 fn claude_profile(role: &str, model: Option<&str>, reasoning: Option<&str>) -> super::EffectiveProfile {
