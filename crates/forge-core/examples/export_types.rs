@@ -57,6 +57,8 @@ fn main() {
         AddComment::decl(),
         UpdateComment::decl(),
         DeleteComment::decl(),
+        forge_core::BuildKind::decl(),
+        forge_core::ReleaseIdentity::decl(),
         ErrorCode::decl(),
         RefreshStatus::decl(),
         RefreshEvent::decl(),

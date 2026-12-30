@@ -1,4 +1,6 @@
 import os
+import plistlib
+import re
 from signal import SIGKILL, SIGTERM
 import subprocess
 import time
@@ -8,11 +10,15 @@ from .common import require, run
 
 def forge_owned_processes(app):
     desktop = str(app / "Contents/MacOS/forge-desktop")
+    with open(app / "Contents/Info.plist", "rb") as plist:
+        identifier = plistlib.load(plist)["CFBundleIdentifier"]
+    # A release's identifier is the start of Forge Dev's, whose processes must be left alone.
+    helper = re.compile(rf"(?<![\w.-]){re.escape(identifier)}(?![\w.-])")
     result = run(["ps", "ax", "-o", "pid=,command="], capture_output=True)
     owned = []
     for line in result.stdout.splitlines():
         fields = line.strip().split(maxsplit=1)
-        if len(fields) == 2 and (desktop in fields[1] or "dev.danieljosef.forge.dev" in fields[1]):
+        if len(fields) == 2 and (desktop in fields[1] or helper.search(fields[1])):
             owned.append(int(fields[0]))
     return owned
 

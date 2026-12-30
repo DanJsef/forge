@@ -19,9 +19,9 @@ HOST_ARCH=$(uname -m)
 DMG=$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")
 APP="$HOME/Applications/Forge.app"
 LINK="$HOME/.local/bin/forge"
-DATA_DIR="$HOME/Library/Application Support/Forge"
+DATA_DIR="$HOME/Library/Application Support/dev.danieljosef.forge"
 DATA="$DATA_DIR/forge.sqlite3"
-PREFERENCES_DIR="$HOME/Library/WebKit/dev.danieljosef.forge.dev"
+PREFERENCES_DIR="$HOME/Library/WebKit/dev.danieljosef.forge"
 [[ ! -e "$APP" && ! -L "$APP" && ! -e "$LINK" && ! -L "$LINK" && ! -e "$DATA_DIR" && ! -e "$PREFERENCES_DIR" ]] || {
   echo 'FG-86 must start without an existing canonical Forge installation, PATH link, datastore, or WebKit preferences.' >&2
   exit 1

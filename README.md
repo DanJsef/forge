@@ -53,8 +53,10 @@ See the [verification policy](docs/testing/verification-policy.md) for browser
 capture commands and evidence requirements.
 
 Debug builds use the isolated development store at
-`~/Library/Application Support/Forge/development/forge.sqlite3`. Release
-builds use `~/Library/Application Support/Forge/forge.sqlite3`. Set
+`~/Library/Application Support/Forge/development/forge.sqlite3`. Optimized
+builds use `~/Library/Application Support/Forge/forge.sqlite3` as Forge Dev, or
+`~/Library/Application Support/dev.danieljosef.forge/forge.sqlite3` when built as
+a release with `npm run release:macos`. Every other build is a developer build. Set
 `FORGE_DATA_DIR` to an explicit directory to override either path. `FORGE_ENV=test`
 refuses to start without that override.
 
@@ -111,6 +113,14 @@ On Apple Silicon macOS 27.0, build and verify the ad-hoc-signed app and DMG with
 
 ```sh
 npm run release:macos
+```
+
+To build Forge Dev from the current source instead, build its CLI first, because
+the app bundles whichever one was built last:
+
+```sh
+cargo build --locked --release --target aarch64-apple-darwin -p forge-cli
+npm run tauri build -- --target aarch64-apple-darwin
 ```
 
 The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
