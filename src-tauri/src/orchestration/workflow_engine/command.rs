@@ -153,7 +153,11 @@ impl Orchestration {
             ticket: a.ticket_ref.clone(),
             step: a.step.as_ref().unwrap().step.clone(),
         });
-        let (child, output, reader) = match spawn_command(&run, &workspace, &self.desktop_path) {
+        let spawned = self
+            .agent_cli
+            .search_path(&self.desktop_path)
+            .and_then(|path| spawn_command(&run, &workspace, &path).map_err(|e| e.to_string()));
+        let (child, output, reader) = match spawned {
             Ok(spawned) => spawned,
             Err(e) => {
                 return self.launch_failed(
