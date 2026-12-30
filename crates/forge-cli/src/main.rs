@@ -743,7 +743,7 @@ fn machine_interface_schema() -> Value {
             "TicketDetails": ticket_details,
             "TicketSort": ticket_sort,
             "SortDirection": sort_direction,
-            "ReleaseIdentity": { "release": "string", "build": "string" },
+            "ReleaseIdentity": { "release": "string", "build": "string", "kind": "release|developer", "commit": "string|null (developer builds only)", "uncommitted_changes": "boolean|null (developer builds only)" },
             "TicketPage": { "tickets": "TicketListItem[]", "next_cursor": "opaque string|null" },
             "TicketCreateResult": { "ticket": "TicketListItem", "replayed": "boolean" },
             "TicketMutation": { "ticket": "TicketListItem", "description": "string|null", "changed": "boolean", "replayed": "boolean" },

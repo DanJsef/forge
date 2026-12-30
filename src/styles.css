@@ -28,6 +28,7 @@ input, select, textarea { min-width: 0; }
 .project-link-copy .count-badge + small { margin-left: 0; }
 .project-navigation > span { padding: var(--space-6) var(--space-2) var(--space-2); }
 .rail-footer { margin-top: auto; }
+.rail-version { padding: var(--space-2) var(--space-2) 0; color: var(--text-muted); font-size: var(--type-meta); overflow-wrap: anywhere; }
 .rail-message { margin: var(--space-4) var(--space-2); }
 .shortcut-list { display: grid; gap: var(--space-3); }
 .shortcut-list > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: var(--space-4); }

@@ -116,6 +116,14 @@ export type UpdateComment = { request_key: string, id: string, ticket_ref: strin
 
 export type DeleteComment = { request_key: string, id: string, ticket_ref: string | null, expected_revision: string, confirm: boolean, };
 
+export type BuildKind = "release" | "developer";
+
+export type ReleaseIdentity = { release: string, build: string, kind: BuildKind, 
+/**
+ * Of a developer build made from a Git checkout.
+ */
+commit: string | null, uncommitted_changes: boolean | null, };
+
 export type ErrorCode = "invalid_input" | "not_found" | "ticket_trashed" | "prefix_taken" | "revision_conflict" | "request_conflict" | "domain_restriction" | "contention" | "storage_incompatible" | "storage_open" | "storage_corrupt" | "storage";
 
 export type RefreshStatus = "invalidated" | "failed";

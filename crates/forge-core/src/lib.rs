@@ -47,7 +47,7 @@ pub use project::{
     SetProjectRepository, decode_git_path,
 };
 pub use refresh::{ChangeState, DataVersionMonitor, RefreshEvent, RefreshStatus};
-pub use release::{BUILD_ID, RELEASE_VERSION, ReleaseIdentity, release_identity};
+pub use release::{BUILD_ID, BUILD_KIND, BuildKind, RELEASE_VERSION, ReleaseIdentity, release_identity};
 pub use storage::{CONTENTION_BUDGET_MS, linked_sqlite_version, storage_compatibility_version};
 pub use ticket::{
     BULK_CHANGE_LIMIT, BulkChange, BulkChangeResult, BulkChangeTicket, BulkChangeTickets, BulkTrashPreview,
