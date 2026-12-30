@@ -250,6 +250,7 @@ impl Default for Workflow {
                         outcome("failed", "A suite failed; list the failures.", Some("Repair"), Fresh),
                     ],
                 ),
+                repair_step(),
                 step(
                     "Review",
                     Reviewer,
@@ -289,7 +290,6 @@ impl Default for Workflow {
                     )],
                     vec![outcome("fixed", "Every finding is fixed and committed.", Some("Ponytail"), Continue)],
                 ),
-                repair_step(),
             ],
         }
     }
@@ -458,7 +458,7 @@ impl Workflow {
     }
 
     /// Adds Repair to a combined part still on the pre-Repair default routing (Verify `failed` → Fix, Fix only
-    /// `fixed` → Ponytail, no Repair), giving it Fix's selections. Returns whether the workflow changed.
+    /// `fixed` → Ponytail, no Repair), right after Verify, giving it Fix's selections. Returns whether the workflow changed.
     pub(crate) fn add_repair_to_pre_repair_routing(&mut self) -> bool {
         let find = |name: &str| self.combined.iter().position(|step| step.name == name);
         let (Some(verify), Some(fix), None) = (find("Verify"), find("Fix"), find("Repair")) else {
@@ -481,7 +481,7 @@ impl Workflow {
         };
         let mut repair = repair_step();
         repair.set_selection(fix.selection());
-        self.combined.push(repair);
+        self.combined.insert(verify + 1, repair);
         let failed = &mut self.combined[verify].outcomes[failed];
         failed.next = Some("Repair".into());
         failed.session = StepSession::Fresh;

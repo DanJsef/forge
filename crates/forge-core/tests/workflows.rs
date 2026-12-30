@@ -69,11 +69,15 @@ fn upgrading_keeps_each_projects_steps_and_revision_and_points_its_queue_at_stan
     assert_ne!(at.id, bc.id);
     assert_eq!(at.revision, "dd510489-3deb-4d9e-9430-4ab41e37ebaa");
     assert_eq!(bc.revision, "4ebc4ccf-bcc3-4ba4-b6f4-4f82590837e8");
-    let mut customized = Workflow::default();
+    // The store dates from when the built-in workflow had Repair last; an upgrade never reorders stored steps.
+    let mut stored = Workflow::default();
+    let repair = stored.combined.remove(1);
+    stored.combined.push(repair);
+    let mut customized = stored.clone();
     customized.ticket[0].targets[0].target = "Custom implement".into();
     customized.merger.model = Some("provider/merge".into());
     assert_eq!(at.workflow, customized);
-    assert_eq!(bc.workflow, Workflow::default());
+    assert_eq!(bc.workflow, stored);
 
     let entries = |prefix: &str| -> Vec<_> {
         let queue = store.work_group_queue(prefix).unwrap();
