@@ -9,6 +9,14 @@ cd "$ROOT"
 
 # shellcheck disable=SC1091
 source "$ROOT/release.env"
+# shellcheck disable=SC1091
+source "$ROOT/scripts/release-signing.sh"
+forge_has_certificate || {
+  printf 'A release needs the "Forge Release Signing" certificate and its private key in your keychain (SHA-1 %s).\nRestore it from its backup, then run this again.\n' \
+    "$RELEASE_CERTIFICATE_SHA1" >&2
+  exit 1
+}
+forge_sign_with "$RELEASE_CERTIFICATE_SHA1"
 # The only place that makes a release; every other build is a developer build.
 export FORGE_BUILD_KIND=release
 export MACOSX_DEPLOYMENT_TARGET="$MINIMUM_MACOS_VERSION"
@@ -29,6 +37,7 @@ printf '{"productName":"Forge","identifier":"dev.danieljosef.forge","bundle":{"m
 
 {
   cargo build --locked --release --target "$RELEASE_TARGET" -p forge-cli
+  forge_sign_cli
   npm exec tauri -- build --target "$RELEASE_TARGET" --bundles app,dmg --config "$CONFIG"
 } 2>&1 | tee "$BUILD_LOG"
 

@@ -1,8 +1,8 @@
 # Install Forge on macOS
 
 Forge's first release supports Apple Silicon and macOS 27.0 or newer. The DMG,
-app, and CLI are one owner-only, locally built release unit. It is ad-hoc
-signed, not Developer ID signed or notarized.
+app, and CLI are one owner-only, locally built release unit. It is
+signed with Forge's own certificate, not Developer ID signed or notarized.
 
 ## Install
 
