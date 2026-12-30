@@ -20,6 +20,7 @@ test('the inheritance panel lists the settings Forge always forces, with no way 
   expect(forced.getByText('CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1', { exact: false })).toBeVisible();
   expect(forced.getByText('BASH_MAX_TIMEOUT_MS=2700000', { exact: false })).toBeVisible();
   expect(forced.getByText('FORGE_DATA_DIR', { exact: false })).toBeVisible();
+  expect(forced.getByText('CLAUDE_ENV_FILE', { exact: false })).toBeVisible();
   expect(forced.getByText('Monitor, ScheduleWakeup, CronCreate', { exact: false })).toBeVisible();
   expect(forced.getByText('permissions.ask', { exact: false })).toBeVisible();
   expect(screen.queryByRole('checkbox')).toBeNull();

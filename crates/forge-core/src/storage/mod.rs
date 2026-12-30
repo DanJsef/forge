@@ -1,6 +1,7 @@
 //! File lifecycle, checked connections, and low-level SQLite transactions.
 //! Schema recognition and atomic historical upgrades live in the sibling modules.
 
+mod backup;
 mod migrations;
 mod schema;
 

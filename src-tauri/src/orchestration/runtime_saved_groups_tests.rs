@@ -19,6 +19,7 @@ pub(super) fn open(f: &mut NeutralFixture) {
     let mut runtime = Orchestration::with_pi_runtime(f.store.clone(), f.agents.clone());
     runtime.claude_sessions = f.agents.clone();
     runtime.desktop_path = f.runtime.desktop_path.clone();
+    runtime.agent_cli = f.runtime.agent_cli.clone();
     f.runtime = runtime;
 }
 

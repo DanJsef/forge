@@ -1,4 +1,4 @@
-// Local Lucide SVGs; licenses ship in public/third-party-notices.txt.
+// Local Lucide SVGs; their licences are in licences/always/lucide.txt.
 
 const icons = {
   search: (

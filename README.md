@@ -10,8 +10,17 @@ subtickets, comments, attachments, dependencies and labels, all stored in a
 database on your Mac. The separate `forge` CLI gives agents and scripts the same
 data as JSON.
 
-Forge needs a Mac with Apple Silicon and macOS 27. There is no release to install
-yet, so for now you build it from source.
+## Install
+
+Forge needs a Mac with Apple Silicon, macOS 27 or newer, and [Homebrew](https://brew.sh).
+
+```sh
+brew install --cask danjsef/tap/forge-app
+```
+
+macOS blocks Forge the first time, and you approve it once in System Settings. The
+[installation guide](docs/installation.md#approve-forge-once) shows the steps, and covers
+upgrading, uninstalling and Foundry's `forge` command.
 
 ## Build and run from source
 
@@ -25,10 +34,12 @@ npm install
 npm run tauri dev
 ```
 
-This starts a debug build with its own development data. To build the app and a
-DMG instead, see [Build the app and DMG](#build-the-app-and-dmg). Work groups also
-need Claude Code or Pi, and `forge` on your PATH: see the
-[installation guide](docs/installation.md#pi-and-node-for-work-groups).
+This starts a debug build with its own development data. To install the current
+source as an app beside a release, see
+[Forge Dev](docs/installation.md#developer-install-forge-dev). Work groups also
+need Claude Code or Pi, see the
+[installation guide](docs/installation.md#pi-and-node-for-work-groups), and the CLI
+beside the debug app: run `cargo build -p forge-cli` first.
 
 ## Contributing
 
@@ -53,8 +64,10 @@ See the [verification policy](docs/testing/verification-policy.md) for browser
 capture commands and evidence requirements.
 
 Debug builds use the isolated development store at
-`~/Library/Application Support/Forge/development/forge.sqlite3`. Release
-builds use `~/Library/Application Support/Forge/forge.sqlite3`. Set
+`~/Library/Application Support/Forge/development/forge.sqlite3`. Optimized
+builds use `~/Library/Application Support/Forge/forge.sqlite3` as Forge Dev, or
+`~/Library/Application Support/dev.danieljosef.forge/forge.sqlite3` when built as
+a release with `npm run release:macos`. Every other build is a developer build. Set
 `FORGE_DATA_DIR` to an explicit directory to override either path. `FORGE_ENV=test`
 refuses to start without that override.
 
@@ -105,19 +118,20 @@ Judge scale against this load:
 - Repositories of up to about 100,000 commits and 50,000 tracked files.
 - A diff larger than a few megabytes is shown cut off with a note rather than loaded in full. This limit is intended behaviour.
 
-## Build the app and DMG
+## Build and publish
 
-On Apple Silicon macOS 27.0, build and verify the ad-hoc-signed app and DMG with:
+To build the current source and install it as Forge Dev, or update it, with its
+CLI linked at `~/.local/bin/forge`:
 
 ```sh
-npm run release:macos
+npm run install:dev
 ```
 
-The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
-runs host checks against the actual artifacts. See [installation and manual
-update instructions](docs/installation.md) for the canonical user-level path,
-non-destructive PATH setup, agent-launcher environment, relocation repair, and
-whole-bundle update procedure.
+To build Forge Dev without installing it, run `npm run build:developer`. Both sign
+with Forge's certificate when it is in your keychain, and ad hoc otherwise.
+
+Only the operator, who has that certificate, can build and publish a release. See
+[publishing a release](docs/installation.md#for-the-operator-publish-a-release).
 
 Visual acceptance uses browser captures and comparisons. The macOS GUI suite
 and its release gates are retired. See the [verification policy](docs/testing/verification-policy.md)
@@ -140,3 +154,8 @@ process resources, not native UI timing. See the
 ## Licence
 
 [MIT](LICENSE)
+
+The app also contains `third-party-notices.txt`, with the licence texts of the
+crates and npm packages that ship in it. The build generates it and fails when a
+shipped dependency has no licence text; then add the upstream text under
+`licences/` and list it in `licences/supplied.json`.

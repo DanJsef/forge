@@ -6,6 +6,7 @@ import {
   SettingsManager,
   ProjectTrustStore,
   getAgentDir,
+  createLocalBashOperations,
   loadSkills,
 } from '@earendil-works/pi-coding-agent';
 
@@ -36,6 +37,15 @@ export default function (pi) {
   SettingsManager.prototype.setSteeringMode = (mode) => {
     if (mode !== 'all') throw new Error('Forge requires all-pending steering');
   };
+  // The setup puts this app's own `forge` first; appended, it runs after shell startup files and the operator's prefix.
+  const shellSetup = process.env.FORGE_AGENT_SHELL_SETUP;
+  if (shellSetup) {
+    const operatorPrefix = SettingsManager.prototype.getShellCommandPrefix;
+    if (typeof operatorPrefix !== 'function') throw new Error('Native shell command prefix is unavailable');
+    SettingsManager.prototype.getShellCommandPrefix = function () {
+      return [operatorPrefix.call(this), '. "$FORGE_AGENT_SHELL_SETUP"'].filter(Boolean).join('\n');
+    };
+  }
   const reportName = 'forge_report_result';
   const reportSource = decodeURIComponent(new URL(import.meta.url).pathname);
   let reportContext = { outcomes: ['needs_attention'] };
@@ -157,6 +167,13 @@ export default function (pi) {
           }
         }
       }
+      if (shellSetup) {
+        const found = await agentForge(settings, ctx.cwd);
+        if (found !== process.env.FORGE_AGENT_CLI)
+          problems.push(
+            `Pi agents would run ${found ? `\`${found}\`` : 'no `forge` at all'} instead of this app's own \`forge\` CLI at \`${process.env.FORGE_AGENT_CLI}\`. Check Pi's shellPath and shellCommandPrefix settings and your shell startup files, then retry.`,
+          );
+      }
       if (ctx.modelRegistry.getError())
         problems.push('Native model configuration has errors. Resolve them in native Pi before retrying.');
       if (ctx.model && !ctx.modelRegistry.getProviderAuthStatus(ctx.model.provider).configured)
@@ -175,6 +192,26 @@ export default function (pi) {
       ctx.ui.notify(JSON.stringify({ forge_native_preflight: nonce, trusted, problems }), 'info');
     },
   });
+}
+
+/** The `forge` Pi's bash tool finds, by its last line of output; empty when the shell cannot run or finds none. */
+async function agentForge(settings, cwd) {
+  let output = '';
+  try {
+    await createLocalBashOperations({ shellPath: settings.getShellPath() }).exec(
+      [
+        // zsh parses the whole command before the setup runs, so an alias its startup files set still applies.
+        'forge_startup_alias="${ZSH_VERSION:+$(alias forge)}"',
+        settings.getShellCommandPrefix(),
+        `printf '\\n%s' "\${forge_startup_alias:-$(command -v forge)}"`,
+      ].join('\n'),
+      cwd,
+      { onData: (data) => (output += data), timeout: 10 },
+    );
+  } catch {
+    return '';
+  }
+  return output.split('\n').at(-1);
 }
 
 const textSchema = { type: 'string', minLength: 1, pattern: '\\S' };

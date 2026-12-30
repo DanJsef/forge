@@ -41,6 +41,10 @@ export function ClaudeCodeInheritance({ report }: { report: ClaudeCodePreflight 
         <li>
           <code>FORGE_DATA_DIR</code>: points <code>forge</code> CLI calls at the active Forge store
         </li>
+        <li>
+          <code>CLAUDE_ENV_FILE</code>: puts this app&apos;s own <code>forge</code> CLI first in every command, after
+          your own file
+        </li>
         <li>Disallowed tools: Monitor, ScheduleWakeup, CronCreate</li>
         <li>
           Reviewers: <code>permissions.ask</code> forces <code>Bash</code> through Forge&apos;s read-only{' '}

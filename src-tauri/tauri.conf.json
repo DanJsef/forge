@@ -1,16 +1,16 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Forge",
+  "productName": "Forge Dev",
   "version": "0.19.0",
   "identifier": "dev.danieljosef.forge.dev",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run build && npm run generate:notices",
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "title": "Forge", "width": 1040, "height": 720, "minWidth": 720, "minHeight": 520 }],
+    "windows": [{ "title": "Forge Dev", "width": 1040, "height": 720, "minWidth": 720, "minHeight": 520 }],
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost; frame-src 'self' asset: http://asset.localhost; connect-src ipc: http://ipc.localhost",
       "assetProtocol": {
@@ -27,7 +27,8 @@
       "signingIdentity": "-",
       "files": {
         "MacOS/forge": "../target/aarch64-apple-darwin/release/forge",
-        "Resources/setup-forge-cli": "../scripts/setup-forge-cli",
+        "Resources/LICENSE": "../LICENSE",
+        "Resources/third-party-notices.txt": "../target/third-party-notices.txt",
         "Resources/INSTALL.md": "../docs/installation.md",
         "Resources/default-capability.json": "capabilities/default.json"
       }

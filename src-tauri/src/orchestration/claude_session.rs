@@ -1,6 +1,6 @@
 //! One long-lived headless `claude` per assignment, owned until its root exit is observed.
 use super::{
-    EffectiveProfile,
+    EffectiveProfile, agent_cli,
     claude_code::{ClaudeCode, StreamOutput, spawn_stream_json},
     claude_translation::ClaudeTranslation,
     runtime::LaunchFailure,
@@ -41,7 +41,7 @@ pub(super) const LAUNCH_ENVIRONMENT: [(&str, &str); 2] = [
 pub(super) const DISALLOWED_TOOLS: [&str; 3] = ["Monitor", "ScheduleWakeup", "CronCreate"];
 
 /// Every step skips permission prompts; Git observation holds Reviewers read-only (ADR 0013).
-pub(super) fn arguments(profile: &EffectiveProfile, session: Option<&str>, data_dir: Option<&str>) -> Vec<String> {
+pub(super) fn arguments(profile: &EffectiveProfile, session: Option<&str>, env: &[(&str, &str)]) -> Vec<String> {
     let mut args: Vec<String> = [
         "-p",
         "--input-format",
@@ -62,13 +62,7 @@ pub(super) fn arguments(profile: &EffectiveProfile, session: Option<&str>, data_
     }
     args.extend(["--disallowedTools".into(), DISALLOWED_TOOLS.join(",")]);
     // Settings-file `env` overrides the process environment; `--settings` outranks all but managed settings.
-    let mut env: serde_json::Map<String, Value> = LAUNCH_ENVIRONMENT
-        .iter()
-        .map(|(k, v)| (k.to_string(), Value::from(*v)))
-        .collect();
-    if let Some(dir) = data_dir {
-        env.insert("FORGE_DATA_DIR".to_string(), Value::from(dir));
-    }
+    let env: serde_json::Map<String, Value> = env.iter().map(|(k, v)| (k.to_string(), Value::from(*v))).collect();
     let mut settings = serde_json::Map::new();
     settings.insert("env".to_string(), Value::Object(env));
     args.extend(["--settings".into(), Value::Object(settings).to_string()]);
@@ -97,15 +91,25 @@ impl ClaudeCodeLauncher for ClaudeCode {
             })
             .transpose()?;
         let mut env: Vec<(&str, &str)> = LAUNCH_ENVIRONMENT.to_vec();
-        if let Some(dir) = data_dir {
-            env.push(("FORGE_DATA_DIR", dir));
+        let setup = self
+            .data_dir
+            .as_deref()
+            .map(|dir| self.agent_cli.write_setup(dir))
+            .transpose()?;
+        let operator_env_file = agent_cli::operator_env_file(worktree.as_ref()).unwrap_or_default();
+        if let (Some(dir), Some(setup)) = (data_dir, &setup) {
+            env.extend([
+                ("FORGE_DATA_DIR", dir),
+                (agent_cli::CLAUDE_ENV_FILE, setup),
+                (agent_cli::OPERATOR_ENV_FILE, &operator_env_file),
+            ]);
         }
         let (child, input, output) = spawn_stream_json(
             executable,
-            &arguments(profile, session, data_dir),
+            &arguments(profile, session, &env),
             &env,
             worktree,
-            &self.search.desktop_path,
+            &self.agent_cli.search_path(&self.search.desktop_path)?,
         )?;
         Ok(Box::new(ClaudeSession {
             child,

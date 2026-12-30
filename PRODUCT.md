@@ -12,7 +12,7 @@ web
 
 ## Users
 
-One operator: Forge's owner, a developer who plans software work as tickets and runs coding agents on it from one desktop app. The release is owner-only and built locally. (Inferred: there is no team, multi-user or shared-workspace audience.)
+One operator per installation: a developer who plans software work as tickets and runs coding agents on it from one desktop app. Anyone with an Apple Silicon Mac on macOS 27 can install a **release** with Homebrew. Forge's owner also runs a **developer build**, Forge Dev, beside it. (Inferred: there is no team, multi-user or shared-workspace audience.)
 
 Secondary user: coding agents (Pi, Claude Code). They read and write tickets through the machine-readable `forge` CLI, never through the UI.
 

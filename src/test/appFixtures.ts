@@ -39,6 +39,9 @@ export const lastDraftState = () =>
 export function api(projects: Project[] = [], tickets: TicketListItem[] = []): ForgeApi {
   const tallied = { active: 0, trash: 0 };
   return {
+    releaseIdentity: vi
+      .fn()
+      .mockResolvedValue({ release: '1.2.3', build: '1', kind: 'release', commit: null, uncommitted_changes: null }),
     nativeRuntimeSettings: vi
       .fn()
       .mockResolvedValue({ selected: null, selection_error: null, detected: [], problems: [] }),
