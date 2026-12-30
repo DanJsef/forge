@@ -5,6 +5,7 @@ import { Icon } from '../Icon';
 import { RunList } from '../RunList';
 import type { Lane, Run, RunState } from '../workGroupRuns';
 import { Topbar } from './ProductWindow';
+import { subtickets } from './story';
 
 // ---------- Conversation parts ----------
 
@@ -104,9 +105,10 @@ function AnswerBoxMock({ ask, draft = '', placeholder, actions, primary }: Answe
 
 // ---------- The story's work group ----------
 
-export const question = 'Archived projects are read-only. Restore their drafts read-only, or skip them?';
+type Subticket = (typeof subtickets)[number];
+const [persist, guard, restore] = subtickets;
 
-const lane = (ref: string, title: string, state: RunState, runs: Run[], after: string[] = []): Lane => ({
+const lane = ({ ref, title }: Subticket, state: RunState, runs: Run[], after: string[] = []): Lane => ({
   key: ref,
   ticketRef: ref,
   title,
@@ -122,7 +124,11 @@ const combined = (state: RunState, runs: Run[] = []): Lane => ({
   after: [],
   runs,
 });
-const implement = (ref: string, state?: Run['state']): Run => ({ id: `${ref}/implement`, name: 'Implement', state });
+const implement = ({ ref }: Subticket, state?: Run['state']): Run => ({
+  id: `${ref}/implement`,
+  name: 'Implement',
+  state,
+});
 
 type Scene = {
   status: string;
@@ -136,7 +142,7 @@ type Scene = {
   answer: Answer | null;
 };
 
-const restoreTicket = 'ATL-45 · Restore on launch';
+const restoreTicket = `${restore.ref} · ${restore.title}`;
 
 export const scenes = {
   working: {
@@ -144,12 +150,12 @@ export const scenes = {
     tone: '',
     integrated: 0,
     lanes: [
-      lane('ATL-42', 'Persist drafts', 'working', [implement('ATL-42', 'working')]),
-      lane('ATL-43', 'Guard quit', 'working', [implement('ATL-43', 'working')]),
-      lane('ATL-45', 'Restore on launch', 'working', [implement('ATL-45', 'working')]),
+      lane(persist, 'working', [implement(persist, 'working')]),
+      lane(guard, 'working', [implement(guard, 'working')]),
+      lane(restore, 'working', [implement(restore, 'working')]),
       combined('waiting'),
     ],
-    selected: 'ATL-45/implement',
+    selected: implement(restore).id,
     step: 'Implement',
     ticket: restoreTicket,
     chat: (
@@ -177,12 +183,12 @@ export const scenes = {
     tone: 'warning',
     integrated: 1,
     lanes: [
-      lane('ATL-42', 'Persist drafts', 'done', [implement('ATL-42')]),
-      lane('ATL-43', 'Guard quit', 'working', [implement('ATL-43', 'working')]),
-      lane('ATL-45', 'Restore on launch', 'attention', [implement('ATL-45', 'attention')]),
+      lane(persist, 'done', [implement(persist)]),
+      lane(guard, 'working', [implement(guard, 'working')]),
+      lane(restore, 'attention', [implement(restore, 'attention')]),
       combined('waiting'),
     ],
-    selected: 'ATL-45/implement',
+    selected: implement(restore).id,
     step: 'Implement',
     ticket: restoreTicket,
     chat: (
@@ -195,7 +201,7 @@ export const scenes = {
       </>
     ),
     answer: {
-      ask: question,
+      ask: 'Archived projects are read-only. Restore their drafts read-only, or skip them?',
       draft: 'Restore them read-only.',
       actions: ['Or finish as', 'Done', 'Run again'],
       primary: 'Answer',
@@ -206,12 +212,12 @@ export const scenes = {
     tone: '',
     integrated: 2,
     lanes: [
-      lane('ATL-42', 'Persist drafts', 'done', [implement('ATL-42')]),
-      lane('ATL-43', 'Guard quit', 'done', [implement('ATL-43')]),
-      lane('ATL-45', 'Restore on launch', 'working', [implement('ATL-45', 'working')]),
+      lane(persist, 'done', [implement(persist)]),
+      lane(guard, 'done', [implement(guard)]),
+      lane(restore, 'working', [implement(restore, 'working')]),
       combined('waiting'),
     ],
-    selected: 'ATL-45/implement',
+    selected: implement(restore).id,
     step: 'Implement',
     ticket: restoreTicket,
     chat: (
@@ -238,9 +244,9 @@ export const scenes = {
     tone: 'success',
     integrated: 3,
     lanes: [
-      lane('ATL-42', 'Persist drafts', 'done', [implement('ATL-42')]),
-      lane('ATL-43', 'Guard quit', 'done', [implement('ATL-43')]),
-      lane('ATL-45', 'Restore on launch', 'done', [implement('ATL-45')]),
+      lane(persist, 'done', [implement(persist)]),
+      lane(guard, 'done', [implement(guard)]),
+      lane(restore, 'done', [implement(restore)]),
       combined('done', [
         { id: 'verify', name: 'Verify' },
         { id: 'standards', name: 'Review · Standards' },

@@ -77,6 +77,7 @@ export function Film() {
           <button
             key={short}
             type="button"
+            className="quiet-action"
             aria-current={index === step ? 'step' : undefined}
             onClick={() => setStep(index)}
           >
@@ -88,7 +89,7 @@ export function Film() {
             {short}
           </button>
         ))}
-        <button type="button" className="film-pause" onClick={() => setPaused(!paused)}>
+        <button type="button" className="quiet-action film-pause" onClick={() => setPaused(!paused)}>
           {paused ? 'Play' : 'Pause'}
         </button>
       </div>

@@ -113,7 +113,7 @@ const chapters: { id: string; title: string; text: ReactNode; mock: ReactNode }[
     mock: (
       <TerminalMock
         command="forge ticket get ATL-41"
-        output={'{ "ok": true, "data": { "ref": "ATL-41",\n  "stage": "in-progress", "ready": true } }'}
+        output={'{ "ok": true, "data": { "ref": "ATL-41",\n  "stage": "to-do", "ready": true } }'}
       />
     ),
   },

@@ -67,6 +67,10 @@ for (const width of [320, 390, 768, 900, 1050, 1440]) {
     await page.goto('/');
     const box = async (selector: string) => (await film(page).locator(selector).first().boundingBox())!;
     await expect(film(page).locator('.project-rail')).toHaveCSS('border-right-style', 'solid');
+    // The sort control stays at the right edge, apart from the filters.
+    const filter = await box('.ticket-query > select');
+    const sort = await box('.query-sort');
+    expect(sort.x - filter.x - filter.width).toBeGreaterThan(filter.width);
     await stepButton(page, 'Queue').click();
     const cards = await box('.work-groups-section');
     const queue = await box('.queue-panel');
@@ -105,6 +109,38 @@ test('the window shows the ticket list, the queue, a running group, a question a
   await expect(shown.locator('.workspace-topbar .chip')).toHaveText('Completed');
   await expect(shown.locator('.chat-report')).toContainText('Ship');
   await expect(shown.locator('.pw-rail .count-badge')).toHaveCount(0);
+});
+
+test('the ticket list matches the app: its stages in order, their totals and what is ready', async ({ page }) => {
+  await page.goto('/');
+  const shown = film(page).locator('.pw');
+  await expect(shown.locator('.stage-heading h3')).toHaveText(['Backlog', 'To-do', 'In-progress', 'Done', 'Canceled']);
+  await expect(shown.locator('.stage-count')).toHaveText(['0', '5', '1', '14', '0']);
+  await expect(shown.locator('.workspace-topbar p')).toHaveText('20 tickets · Grouped by stage · 5 ready');
+  // The rail counts unfinished tickets.
+  await expect(shown.locator('.project-link small').first()).toHaveText('6');
+  // Every To-do ticket is unblocked, so each is Ready.
+  await expect(shown.locator('.stage-group').nth(1).locator('.ticket-row .chip')).toHaveText(Array(5).fill('Ready'));
+  await expect(shown.locator('.stage-group:has(.stage-chevron.collapsed) h3')).toHaveText(['Done', 'Canceled']);
+  await expect(shown.locator('.ticket-query select')).toHaveCount(2);
+  await expect(shown.locator('.stage-group-controls > button:not(.stage-heading)')).toHaveCount(5);
+});
+
+test('the integrated count never drops from Queue to Land', async ({ page }) => {
+  await page.goto('/');
+  const counts: string[] = [];
+  for (const name of ['Queue', 'Work', 'Ask', 'Land']) {
+    await stepButton(page, name).click();
+    const progress = film(page).locator('.group-card-progress, .run-list-progress').first();
+    counts.push((await progress.textContent())!.match(/\d of 3 integrated/)![0]);
+  }
+  expect(counts).toEqual(['0 of 3 integrated', '0 of 3 integrated', '1 of 3 integrated', '3 of 3 integrated']);
+});
+
+test('every film button uses the shared quiet action', async ({ page }) => {
+  await page.goto('/');
+  await expect(film(page).locator('.film-steps button')).toHaveCount(6);
+  await expect(film(page).locator('.film-steps button.quiet-action')).toHaveCount(6);
 });
 
 test('the captions are one ordered list, only the current one shows, and the window is hidden and inert', async ({

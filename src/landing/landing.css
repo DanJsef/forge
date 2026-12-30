@@ -1,4 +1,4 @@
-/* Landing page layout and motion Values are tokens only. */
+/* Landing page layout and motion. Values are tokens only. */
 .landing {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -302,8 +302,9 @@
 .film-captions h2 { font-size: var(--display-caption-narrow); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .film-captions p { max-width: 60ch; color: var(--text-muted); font-size: var(--display-lede-small); }
 .film-steps { display: flex; align-items: end; gap: var(--space-1); width: min(560px, 100%); }
-.film-steps button { flex: 1; min-width: 0; padding-block: var(--space-2); color: var(--text-muted); font-size: var(--type-secondary); }
-.film-steps button:is(:hover, [aria-current]) { color: var(--text); }
+/* Block, not the quiet action's inline-flex: the bar sits above the label. */
+.film-steps button { display: block; flex: 1; min-width: 0; padding: var(--space-2) 0; }
+.film-steps button[aria-current] { color: var(--text); }
 .film-steps .film-pause { flex: 0 0 56px; }
 .film-bar { display: block; height: 4px; margin-bottom: var(--space-2); overflow: hidden; border-radius: var(--radius-control); background: var(--border); }
 .film-bar > span { display: block; height: 100%; background: var(--success); transform: scaleX(0); transform-origin: left; }
@@ -380,6 +381,7 @@
 @media (max-width: 900px) {
   .pw .ticket-row { flex-wrap: nowrap; }
   .pw .ticket-row-tail { max-width: none; flex-wrap: nowrap; }
+  .pw .ticket-query .query-sort { margin-left: auto; }
 }
 @media (max-width: 700px) {
   .pw .project-rail { border-right: 1px solid var(--border); border-bottom: 0; }

@@ -47,6 +47,8 @@ test('the terminal stops its typing timer once the command is typed', async ({ p
   const terminal = page.locator('#cli .term');
   await terminal.scrollIntoViewIfNeeded();
   await expect(terminal).toContainText('"ok": true');
+  // Only a To-do ticket can be ready.
+  await expect(terminal).toContainText('"stage": "to-do", "ready": true');
   expect(await page.evaluate(() => (window as unknown as { typingTimers: () => number }).typingTimers())).toBe(0);
 });
 

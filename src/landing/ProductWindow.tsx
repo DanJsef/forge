@@ -3,7 +3,9 @@
 // are left out so the class-name guard holds. Decorative: `inert` keeps it out of focus.
 import type { ReactNode } from 'react';
 import appIcon from '../../src-tauri/icons/app-icon.svg';
+import type { Stage } from '../generated/contracts';
 import { Icon } from '../Icon';
+import { stageGroups } from '../ticketStages';
 import { subtickets } from './story';
 
 // ---------- App shell: rail and breadcrumb bar ----------
@@ -31,7 +33,7 @@ function Rail({ page, attention }: { page: string; attention: boolean }) {
       </div>
       <nav className="project-list">
         {[
-          ['AT', 'Atlas', '9'],
+          ['AT', 'Atlas', '6'],
           ['BC', 'Beacon', '3'],
         ].map(([prefix, name, count], index) => (
           <button key={prefix} className="list-row project-link" aria-current={index === 0 || undefined}>
@@ -106,28 +108,56 @@ function TicketRow({
   );
 }
 
-function StageHeading({ stage, label, count }: { stage: string; label: string; count: number }) {
-  return (
-    <div className="stage-group-controls">
-      <button className="quiet-action stage-heading">
-        <span className={`stage-dot ${stage}`} />
-        <h3>{label}</h3>
-        <span className="stage-count">{count}</span>
-        <span className="stage-chevron">
-          <Icon name="chevron" />
-        </span>
-      </button>
-    </div>
-  );
-}
-
 const ready = <span className="chip success">Ready</span>;
+
+// The rows of the stages that hold open tickets, and every stage's total.
+const stageRows: Partial<Record<Stage, ReactNode>> = {
+  'to-do': (
+    <>
+      <div className="ticket-family">
+        <TicketRow
+          reference="ATL-41"
+          title="Offline ticket drafts"
+          selected
+          tail={
+            <>
+              <span className="subticket-count">
+                <Icon name="subtickets" /> 3
+              </span>
+              <span className="ticket-labels">desktop · agent-ready</span>
+              {ready}
+            </>
+          }
+        />
+        <div className="ticket-family-children">
+          {subtickets.map(({ ref, title }) => (
+            <TicketRow key={ref} reference={ref} title={title} tail={ready} />
+          ))}
+        </div>
+      </div>
+      <TicketRow
+        reference="ATL-47"
+        title="Command palette ranking"
+        tail={
+          <>
+            <span className="ticket-labels">ui</span>
+            {ready}
+          </>
+        }
+      />
+    </>
+  ),
+  'in-progress': (
+    <TicketRow reference="ATL-44" title="Migrate label colours" tail={<span className="ticket-labels">ui</span>} />
+  ),
+};
+const stageTotals: Record<Stage, number> = { backlog: 0, 'to-do': 5, 'in-progress': 1, done: 14, canceled: 0 };
 
 export function TicketsScreen() {
   return (
     <main className="workspace pw-main">
       <Topbar section="Tickets" current>
-        <p>9 tickets · Grouped by stage · 4 ready</p>
+        <p>20 tickets · Grouped by stage · 5 ready</p>
         <div className="workspace-topbar-actions">
           <button className="secondary-button">Queue work group</button>
           <button className="primary-button">
@@ -147,48 +177,38 @@ export function TicketsScreen() {
             <input className="input" aria-label="Search tickets" readOnly />
             <kbd>/</kbd>
           </span>
+          <select className="input" aria-label="Filter by label">
+            <option>All labels</option>
+          </select>
+          <span className="query-sort">
+            <select className="input" aria-label="Sort tickets">
+              <option>Created</option>
+            </select>
+          </span>
+          <button className="quiet-action">
+            <Icon name="arrow-up" />
+            Asc
+          </button>
         </div>
         <div className="stage-list">
-          <section className="stage-group">
-            <StageHeading stage="in-progress" label="In-progress" count={1} />
-            <TicketRow
-              reference="ATL-44"
-              title="Migrate label colours"
-              tail={<span className="ticket-labels">ui</span>}
-            />
-          </section>
-          <section className="stage-group">
-            <StageHeading stage="to-do" label="To-do" count={5} />
-            <div className="ticket-family">
-              <TicketRow
-                reference="ATL-41"
-                title="Offline ticket drafts"
-                selected
-                tail={
-                  <>
-                    <span className="subticket-count">
-                      <Icon name="subtickets" /> 3
-                    </span>
-                    <span className="ticket-labels">desktop · agent-ready</span>
-                    {ready}
-                  </>
-                }
-              />
-              <div className="ticket-family-children">
-                {subtickets.map(({ ref, title }) => (
-                  <TicketRow key={ref} reference={ref} title={title} tail={ready} />
-                ))}
+          {stageGroups.map(({ stage, label, collapsed }) => (
+            <section key={stage} className="stage-group">
+              <div className="stage-group-controls">
+                <button className="quiet-action stage-heading">
+                  <span className={`stage-dot ${stage}`} />
+                  <h3>{label}</h3>
+                  <span className="stage-count">{stageTotals[stage]}</span>
+                  <span className={`stage-chevron${collapsed ? ' collapsed' : ''}`}>
+                    <Icon name="chevron" />
+                  </span>
+                </button>
+                <button className="quiet-action">
+                  <Icon name="plus" />
+                </button>
               </div>
-            </div>
-            <TicketRow
-              reference="ATL-47"
-              title="Command palette ranking"
-              tail={<span className="ticket-labels">ui</span>}
-            />
-          </section>
-          <section className="stage-group">
-            <StageHeading stage="done" label="Done" count={14} />
-          </section>
+              {stageRows[stage]}
+            </section>
+          ))}
         </div>
       </div>
     </main>

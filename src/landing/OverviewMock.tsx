@@ -2,6 +2,7 @@
 // markup and class names. Fictional data.
 import { Icon } from '../Icon';
 import { Topbar } from './ProductWindow';
+import { subtickets } from './story';
 
 type CardLine = { ref: string; title: string; where: string; state: string; activity?: string };
 type Card = {
@@ -51,6 +52,7 @@ export function GroupCard({ card }: { card: Card }) {
   );
 }
 
+const [persist, guard, restore] = subtickets;
 const waitingCombined: CardLine = { ref: '', title: 'Combined workflow', where: 'Waiting', state: 'waiting' };
 
 export const cards = {
@@ -58,24 +60,22 @@ export const cards = {
     ref: 'ATL-41',
     title: 'Offline ticket drafts',
     branch: 'feature/atl-41',
-    meta: '24m · 2 agents',
+    meta: '4m · 3 agents',
     status: 'Running',
-    progress: '1 of 3 integrated · Ticket workflow',
+    progress: '0 of 3 integrated · Ticket workflow',
     lines: [
-      { ref: 'ATL-42', title: 'Persist drafts', where: 'Integrated', state: 'integrated' },
+      { ...persist, where: 'Implement', state: 'running', activity: 'Editing src/drafts/store.ts' },
       {
-        ref: 'ATL-43',
-        title: 'Guard quit',
+        ...guard,
         where: 'Implement',
         state: 'running',
         activity: 'Running npm test -- src/quit',
       },
       {
-        ref: 'ATL-45',
-        title: 'Restore on launch',
+        ...restore,
         where: 'Implement',
         state: 'running',
-        activity: 'Editing src/drafts/restore.ts',
+        activity: 'Reading src/drafts/store.ts',
       },
       waitingCombined,
     ],
@@ -84,7 +84,7 @@ export const cards = {
     ref: 'ATL-47',
     title: 'Command palette ranking',
     branch: 'feature/atl-47',
-    meta: '9m · 1 agent',
+    meta: '2m · 1 agent',
     status: 'Running',
     progress: '0 of 1 integrated · Ticket workflow',
     lines: [
@@ -106,9 +106,9 @@ export const cards = {
     status: 'Paused',
     progress: '1 of 3 integrated · Ticket workflow',
     lines: [
-      { ref: 'ATL-42', title: 'Persist drafts', where: 'Integrated', state: 'integrated' },
-      { ref: 'ATL-43', title: 'Guard quit', where: 'Implement', state: 'waiting' },
-      { ref: 'ATL-45', title: 'Restore on launch', where: 'Implement', state: 'waiting' },
+      { ...persist, where: 'Integrated', state: 'integrated' },
+      { ...guard, where: 'Implement', state: 'waiting' },
+      { ...restore, where: 'Implement', state: 'waiting' },
       waitingCombined,
     ],
   },
