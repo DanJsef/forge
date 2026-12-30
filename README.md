@@ -127,18 +127,25 @@ publishes nothing; after a failure, run the same command again.
 npm run publish:release -- 1.2.3 --dry-run
 ```
 
-To build Forge Dev from the current source instead, with that certificate when it
-is in your keychain and an ad-hoc signature otherwise:
+To build the current source and install it as Forge Dev, or update it, with its
+CLI linked at `~/.local/bin/forge`:
+
+```sh
+npm run install:dev
+```
+
+To build Forge Dev without installing it:
 
 ```sh
 npm run build:developer
 ```
 
+Both sign with that certificate when it is in your keychain, and ad hoc otherwise.
+
 The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
-runs host checks against the actual artifacts. See [installation and manual
-update instructions](docs/installation.md) for the canonical user-level path,
-non-destructive PATH setup, agent-launcher environment, relocation repair, and
-whole-bundle update procedure.
+runs host checks against the actual artifacts. See the
+[installation guide](docs/installation.md) for what the developer install changes
+and for PATH setup.
 
 Visual acceptance uses browser captures and comparisons. The macOS GUI suite
 and its release gates are retired. See the [verification policy](docs/testing/verification-policy.md)

@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds Forge Dev from the current source, with or without Forge's certificate.
+# Arguments go to `tauri build`.
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -20,5 +21,5 @@ fi
 # The app bundles whichever CLI was built last.
 cargo build --locked --release --target "$RELEASE_TARGET" -p forge-cli
 forge_sign_cli
-npm exec tauri -- build --target "$RELEASE_TARGET"
+npm exec tauri -- build --target "$RELEASE_TARGET" "$@"
 printf '%s\n' "$SIGNED"

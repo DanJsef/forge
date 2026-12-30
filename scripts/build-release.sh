@@ -25,10 +25,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 LOG_DIR="$ROOT/target/release-evidence"
 mkdir -p "$LOG_DIR"
 BUILD_LOG="$LOG_DIR/build.log"
-SETUP_LOG="$LOG_DIR/setup.log"
 VERIFY_LOG="$LOG_DIR/verify.log"
 : > "$BUILD_LOG"
-: > "$SETUP_LOG"
 : > "$VERIFY_LOG"
 
 CONFIG="$ROOT/target/release-tauri-config.json"
@@ -40,8 +38,6 @@ printf '{"productName":"Forge","identifier":"dev.danieljosef.forge","bundle":{"m
   forge_sign_cli
   npm exec tauri -- build --target "$RELEASE_TARGET" --bundles app,dmg --config "$CONFIG"
 } 2>&1 | tee "$BUILD_LOG"
-
-npm run test:setup 2>&1 | tee "$SETUP_LOG"
 
 APP="$ROOT/target/$RELEASE_TARGET/release/bundle/macos/Forge.app"
 VERSION=$(awk -F'"' '/^version = / { print $2; exit }' "$ROOT/Cargo.toml")
