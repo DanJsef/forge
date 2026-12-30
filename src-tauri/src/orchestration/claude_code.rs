@@ -80,6 +80,7 @@ pub struct ClaudeCodeModel {
 pub(super) struct ClaudeCode {
     pub(super) search: InstallationSearch,
     pub(super) data_dir: Option<std::path::PathBuf>,
+    pub(super) agent_cli: super::agent_cli::AgentCli,
 }
 
 impl ClaudeCode {

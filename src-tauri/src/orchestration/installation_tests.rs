@@ -116,7 +116,8 @@ readline.createInterface({input:process.stdin}).on('line',line=>{
     session.close().unwrap();
     assert_eq!(data["node"], 0, "Pi tools must be able to run Node with a desktop PATH");
     let entries: Vec<_> = std::env::split_paths(data["path"].as_str().unwrap()).collect();
-    assert_eq!(entries[0], bin);
+    // Only the directory of this app's own `forge` CLI comes earlier.
+    assert_eq!(entries[1], bin);
 }
 
 #[test]

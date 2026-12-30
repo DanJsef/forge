@@ -955,7 +955,7 @@ const context = createContext({ URL, process: { stderr: { write() {} }, env: {} 
 const dependencies = {
   'node:fs': { existsSync: () => true }, 'node:path': { resolve: () => '/', join: () => '/' }, 'node:os': { homedir: () => '/' },
   '@earendil-works/pi-coding-agent': { ProjectTrustStore: class { set() {} setMany() {} }, SettingsManager: class { getSteeringMode() {} setSteeringMode() {} },
-    DefaultPackageManager: class {}, getAgentDir: () => '/', loadSkills: () => ({}) },
+    DefaultPackageManager: class {}, getAgentDir: () => '/', loadSkills: () => ({}), createLocalBashOperations: () => ({}) },
 };
 const module = new SourceTextModule(readFileSync(file, 'utf8'), { context, initializeImportMeta: (meta) => { meta.url = 'file:///forge-inspection.mjs'; } });
 await module.link((name) => new SyntheticModule(Object.keys(dependencies[name]), function () {
@@ -1039,6 +1039,7 @@ fn the_inheritance_panel_lists_every_setting_forge_forces_on_claude_code() {
     let tools = super::claude_session::DISALLOWED_TOOLS.join(", ");
     assert!(panel.contains(&format!("Disallowed tools: {tools}<")), "{tools}");
     assert!(panel.contains("<code>FORGE_DATA_DIR</code>"));
+    assert!(panel.contains("<code>CLAUDE_ENV_FILE</code>"));
     assert!(panel.contains("<code>permissions.ask</code>"));
 }
 

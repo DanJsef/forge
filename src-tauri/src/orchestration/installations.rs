@@ -2,7 +2,7 @@
 //! operator's login shell, once at app start, to learn its PATH.
 use serde::{Deserialize, Serialize};
 use std::{
-    ffi::{OsStr, OsString},
+    ffi::OsString,
     fs,
     io::{Read, Write},
     path::{Path, PathBuf},
@@ -241,32 +241,25 @@ impl InstallationSearch {
 
 pub(super) const LOGIN_SHELL_TIMEOUT: Duration = Duration::from_secs(5);
 const FORGE_CLI_VERSION_TIMEOUT: Duration = Duration::from_secs(5);
-const PATH_MARKER: &str = "__FORGE_LOGIN_PATH__";
+pub(super) const PATH_MARKER: &str = "__FORGE_LOGIN_PATH__";
 
-/// Verifies that Forge's own `forge` CLI is executable on `desktop_path` and responds to `forge version`.
-pub(super) fn verify_forge_cli(desktop_path: &OsStr) -> Result<PathBuf, String> {
-    let bins: Vec<PathBuf> = std::env::split_paths(desktop_path)
-        .filter(|p| p.is_absolute())
-        .collect();
-    let forge = find(&bins, "forge").ok_or_else(|| {
-        "The `forge` CLI was not found or is not executable on the desktop PATH. Install `forge` on your PATH and retry.".to_string()
-    })?;
-    let mut command = Command::new(&forge);
+/// Verifies that `forge` is Forge's CLI and responds to `forge version`.
+pub(super) fn verify_forge_cli(forge: &Path) -> Result<(), String> {
+    let mut command = Command::new(forge);
     command
         .arg("version")
-        .env("PATH", desktop_path)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     let output = run_bounded_stdout(command, FORGE_CLI_VERSION_TIMEOUT).ok_or_else(|| {
         format!(
-            "The `forge` executable at `{}` failed or timed out when running `forge version`. Ensure Forge's `forge` CLI is first on your desktop PATH and retry.",
+            "The `forge` executable at `{}` failed or timed out when running `forge version`. Reinstall or rebuild it and retry.",
             forge.display()
         )
     })?;
     let parsed: serde_json::Value = serde_json::from_slice(&output).map_err(|_| {
         format!(
-            "The `forge` executable at `{}` did not return Forge CLI JSON from `forge version` (another tool named `forge` may be shadowing it). Put Forge's `forge` CLI first on your desktop PATH and retry.",
+            "The `forge` executable at `{}` did not return Forge CLI JSON from `forge version`. Reinstall or rebuild it and retry.",
             forge.display()
         )
     })?;
@@ -278,11 +271,11 @@ pub(super) fn verify_forge_cli(desktop_path: &OsStr) -> Result<PathBuf, String> 
             .is_some_and(|release| !release.is_empty());
     if !is_forge {
         return Err(format!(
-            "The `forge` executable at `{}` is not Forge's CLI (`forge version` returned unexpected JSON). Put Forge's `forge` CLI first on your desktop PATH and retry.",
+            "The `forge` executable at `{}` is not Forge's CLI (`forge version` returned unexpected JSON). Reinstall or rebuild it and retry.",
             forge.display()
         ));
     }
-    Ok(forge)
+    Ok(())
 }
 
 /// The PATH `shell` reports in interactive login mode, or `desktop_path` when it fails, prints none or
@@ -313,7 +306,7 @@ fn run_marked_path_print(shell: OsString, timeout: Duration) -> Option<Vec<u8>> 
 }
 
 /// Runs `command` in its own process group, returning stdout on exit 0 within `timeout`, or killing it and returning `None`.
-fn run_bounded_stdout(mut command: Command, timeout: Duration) -> Option<Vec<u8>> {
+pub(super) fn run_bounded_stdout(mut command: Command, timeout: Duration) -> Option<Vec<u8>> {
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut command, 0);
     let mut child = command.spawn().ok()?;
@@ -384,6 +377,7 @@ pub(super) fn executable_file(path: &Path) -> bool {
 pub(super) struct ForgeCliStub {
     pub _dir: tempfile::TempDir,
     pub path: OsString,
+    pub cli: super::agent_cli::AgentCli,
 }
 
 #[cfg(test)]
@@ -406,9 +400,12 @@ pub(super) fn write_forge_cli_stub(bin_dir: &Path) -> PathBuf {
 pub(super) fn forge_cli_stub() -> ForgeCliStub {
     let dir = tempfile::tempdir().expect("create temp dir for stub forge CLI");
     let bin_dir = dir.path().to_path_buf();
-    write_forge_cli_stub(&bin_dir);
+    let cli = super::agent_cli::AgentCli {
+        path: write_forge_cli_stub(&bin_dir),
+        shell: "/bin/sh".into(),
+    };
     let mut entries: Vec<PathBuf> = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).collect();
     entries.insert(0, bin_dir);
     let path = std::env::join_paths(entries).expect("join stub forge PATH");
-    ForgeCliStub { _dir: dir, path }
+    ForgeCliStub { _dir: dir, path, cli }
 }
