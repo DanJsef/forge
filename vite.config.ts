@@ -17,6 +17,8 @@ export default defineConfig(({ mode, command }) => ({
   ],
   clearScreen: false,
   server: { strictPort: true },
+  // scripts/generate-notices.mjs reads this list of bundled packages and removes it before the app is packaged.
+  build: { license: { fileName: '.vite/license.json' } },
   test: {
     dir: 'src',
     globals: true,
