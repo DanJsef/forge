@@ -50,6 +50,9 @@ pub use claude_code::{
     ClaudeCodeInstallation, ClaudeCodeMcpServer, ClaudeCodeModel, ClaudeCodePreflight, ClaudeCodeSettings,
     ClaudeCodeStep,
 };
+mod agent_cli;
+#[cfg(all(test, unix))]
+mod agent_cli_tests;
 #[cfg(all(test, unix))]
 mod claude_code_tests;
 mod claude_report_tool;
@@ -144,6 +147,7 @@ pub struct ScopePrerequisite {
 pub struct Orchestration {
     store: ForgeStore,
     desktop_path: std::ffi::OsString,
+    agent_cli: agent_cli::AgentCli,
     pi: std::sync::Arc<dyn pi_translation::PiAgentRuntime>,
     claude_code: std::sync::Arc<claude_code::ClaudeCode>,
     claude_sessions: std::sync::Arc<dyn claude_session::ClaudeCodeLauncher>,
@@ -226,36 +230,7 @@ impl Orchestration {
         if let Some(start) = &scope.starting_point {
             let mut result = native::prepare_with_stop(&start.repository, settings, pi, stop, frozen_tuple);
             self.claude_code_for_steps(&start.repository, &mut result);
-            match installations::verify_forge_cli(&self.desktop_path) {
-                Ok(desktop_forge) => {
-                    if let Some(tuple) = &result.tuple
-                        && !tuple.path_entries.is_empty()
-                    {
-                        let runtime_bins: Vec<std::path::PathBuf> = tuple
-                            .path_entries
-                            .iter()
-                            .map(std::path::PathBuf::from)
-                            .filter(|p| p.is_absolute())
-                            .collect();
-                        if installations::find(&runtime_bins, "forge").as_ref() != Some(&desktop_forge) {
-                            match std::env::join_paths(&tuple.path_entries) {
-                                Ok(runtime_path) => {
-                                    if let Err(error) = installations::verify_forge_cli(&runtime_path) {
-                                        result.problems.push(error);
-                                    }
-                                }
-                                Err(_) => {
-                                    result.problems.push(
-                                        "Native executable directories cannot be represented in PATH. Choose paths without the PATH separator."
-                                            .into(),
-                                    );
-                                }
-                            }
-                        }
-                    }
-                }
-                Err(error) => result.problems.push(error),
-            }
+            self.agent_cli_for_steps(&start.repository, &mut result);
             result.problems.extend(scope.problems.iter().cloned());
             Ok(result)
         } else {
@@ -263,6 +238,21 @@ impl Orchestration {
                 "Resolve the local Git starting point before native preflight.",
             ))
         }
+    }
+
+    /// Checks that the agents would run this app's own CLI. Pi's extension checks Pi's shell itself.
+    fn agent_cli_for_steps(&self, repository: &str, result: &mut NativePreflight) {
+        let checked = self.agent_cli.verify(&self.desktop_path).and_then(|()| {
+            result.forge_cli = Some(self.agent_cli.path.display().to_string());
+            match self.store.data_dir() {
+                Some(data_dir) if result.claude_code.is_some() => {
+                    self.agent_cli
+                        .verify_claude_shell(&self.desktop_path, data_dir, repository.as_ref())
+                }
+                _ => Ok(()),
+            }
+        });
+        result.problems.extend(checked.err());
     }
 
     /// Checks Claude Code in the project checkout, so project hooks and MCP servers count, only when a step uses it.

@@ -77,6 +77,7 @@ export function WorkGroupDetails({
                   elapsedSince(group.started_at, group.ended_at ? Date.parse(group.ended_at) : undefined),
                 ],
                 ['Settings revision', <code>{group.native.settings_revision}</code>],
+                ['Agents’ forge CLI', group.native.forge_cli ? <code>{group.native.forge_cli}</code> : 'Not recorded'],
                 ['Identifier', <code>{group.id}</code>],
               ]}
             />

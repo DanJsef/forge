@@ -11,7 +11,7 @@ let context;
 const tools = new Map();
 const controls = new Map();
 if (completing) {
-  const nativeApi = `export class ProjectTrustStore { set(){} setMany(){} } export class SettingsManager { getSteeringMode(){} setSteeringMode(){} } export class DefaultPackageManager {} export const getAgentDir=()=>'', loadSkills=()=>[];`;
+  const nativeApi = `export class ProjectTrustStore { set(){} setMany(){} } export class SettingsManager { getSteeringMode(){} setSteeringMode(){} getShellCommandPrefix(){} } export class DefaultPackageManager {} export const getAgentDir=()=>'', loadSkills=()=>[], createLocalBashOperations=()=>({});`;
   registerHooks({
     resolve(specifier, context, next) {
       return specifier === '@earendil-works/pi-coding-agent'

@@ -48,6 +48,9 @@ pub struct NativePreflight {
     pub tuple: Option<NativeTuple>,
     /// Present when a role uses Claude Code: what its agents would load in this checkout.
     pub claude_code: Option<super::ClaudeCodePreflight>,
+    /// This app's own CLI, which its agents run as `forge`; absent when it is unusable.
+    #[serde(default)]
+    pub forge_cli: Option<String>,
     pub profiles: Vec<EffectiveProfile>,
     pub problems: Vec<String>,
     pub worktree_recheck: String,
@@ -133,7 +136,7 @@ pub(super) fn prepare_with_stop<P: super::pi_translation::PiPreflight + ?Sized>(
     frozen_tuple: Option<&NativeTuple>,
 ) -> NativePreflight {
     let mut result = NativePreflight {
-        repository: repository.into(), settings_revision: settings.revision.clone(), tuple: None, claude_code: None,
+        repository: repository.into(), settings_revision: settings.revision.clone(), tuple: None, claude_code: None, forge_cli: None,
         profiles: vec![], problems: vec![],
         worktree_recheck: "Preparation checks this checkout only. Start must repeat native trust, resources, controls and frozen settings checks in every actual managed worktree; Git repository identity does not transfer trust.".into(),
     };

@@ -108,11 +108,13 @@ fn profile() -> EffectiveProfile {
     }
 }
 
-/// What a discovered, launched Claude Code session and a prepared Pi session receive as PATH.
+/// What a discovered, launched Claude Code session and a prepared Pi session receive as PATH, after the
+/// directory of this app's own CLI.
 fn received(resolved: OsString) -> (PathBuf, String, Vec<String>) {
     let claude = ClaudeCode {
         search: search(resolved.clone()),
         data_dir: None,
+        agent_cli: Default::default(),
     };
     let installation = claude.discover().unwrap();
     let bin = Path::new(&installation.executable).parent().unwrap().to_path_buf();
@@ -140,7 +142,13 @@ fn received(resolved: OsString) -> (PathBuf, String, Vec<String>) {
     let tuple = InstalledPi::with_environment(None, resolved, vec![], None)
         .discover()
         .unwrap();
-    (bin, env["PATH"].as_str().unwrap().into(), tuple.path_entries)
+    let own = claude.agent_cli.path.parent().unwrap().to_str().unwrap().to_owned();
+    let path = env["PATH"].as_str().unwrap().strip_prefix(&format!("{own}:"));
+    (
+        bin,
+        path.expect("this app's own CLI comes first").into(),
+        tuple.path_entries,
+    )
 }
 
 fn entries(path: &OsString) -> Vec<String> {
@@ -198,51 +206,4 @@ fn a_failing_silent_or_hanging_login_shell_keeps_the_desktop_path_without_blocki
 #[test]
 fn without_a_login_shell_the_desktop_path_is_kept() {
     assert_eq!(login_shell_path(None, TIMEOUT, "/usr/bin".into()), "/usr/bin");
-}
-
-#[test]
-fn forge_cli_preflight_passes_when_executable_and_fails_closed_when_absent_non_executable_or_invalid() {
-    let machine = Machine::new();
-    let bin = machine.root.join("forge-bin");
-    fs::create_dir(&bin).unwrap();
-    let forge = bin.join("forge");
-
-    // Absent -> fail closed
-    let err = super::installations::verify_forge_cli(&path(&[&bin])).unwrap_err();
-    assert!(err.contains("forge"), "expected actionable forge CLI error, got: {err}");
-
-    // Present but not executable -> fail closed
-    fs::write(&forge, "#!/bin/sh\nexit 0\n").unwrap();
-    fs::set_permissions(&forge, fs::Permissions::from_mode(0o644)).unwrap();
-    let err = super::installations::verify_forge_cli(&path(&[&bin])).unwrap_err();
-    assert!(err.contains("forge"), "expected actionable forge CLI error, got: {err}");
-
-    // Executable but exits non-zero -> fail closed
-    fs::write(&forge, "#!/bin/sh\nexit 1\n").unwrap();
-    fs::set_permissions(&forge, fs::Permissions::from_mode(0o755)).unwrap();
-    let err = super::installations::verify_forge_cli(&path(&[&bin])).unwrap_err();
-    assert!(
-        err.contains("forge version"),
-        "expected version failure error, got: {err}"
-    );
-
-    // Executable but outputs non-Forge text (e.g. Foundry's `forge`) -> fail closed
-    fs::write(&forge, "#!/bin/sh\necho 'forge 0.2.0 (foundry)'\n").unwrap();
-    fs::set_permissions(&forge, fs::Permissions::from_mode(0o755)).unwrap();
-    let err = super::installations::verify_forge_cli(&path(&[&bin])).unwrap_err();
-    assert!(err.contains("JSON"), "expected non-Forge JSON error, got: {err}");
-
-    // Executable with unexpected JSON shape -> fail closed
-    fs::write(&forge, "#!/bin/sh\necho '{\"ok\":false}'\n").unwrap();
-    fs::set_permissions(&forge, fs::Permissions::from_mode(0o755)).unwrap();
-    let err = super::installations::verify_forge_cli(&path(&[&bin])).unwrap_err();
-    assert!(
-        err.contains("not Forge's CLI"),
-        "expected non-Forge CLI error, got: {err}"
-    );
-
-    // Valid Forge CLI stub -> passes
-    super::installations::write_forge_cli_stub(&bin);
-    let found = super::installations::verify_forge_cli(&path(&[&bin])).unwrap();
-    assert_eq!(found, forge);
 }

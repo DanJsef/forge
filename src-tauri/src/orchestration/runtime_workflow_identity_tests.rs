@@ -29,6 +29,7 @@ fn reopen(f: &mut Engine, group: &GroupSnapshot) {
     };
     let mut runtime = Orchestration::with_pi_runtime(f.store.clone(), f.agents.clone());
     runtime.desktop_path = f.runtime.desktop_path.clone();
+    runtime.agent_cli = f.runtime.agent_cli.clone();
     f.0.runtime = runtime;
     let mut restored = super::super::runtime::Group::new(snapshot);
     restored.worker_finished = true;
