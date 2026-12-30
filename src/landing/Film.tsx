@@ -1,72 +1,98 @@
-import { useRef } from 'react';
-import { useMedia, useScrollSteps } from './motion';
-import { ProductWindow } from './ProductWindow';
-import { frames } from './story';
+// The film: one work group told in five steps, on a loop. All captions stay in the DOM as an ordered list (read in
+// order, no aria-live); CSS shows only the current one.
+import { useState, type ReactNode } from 'react';
+import { cards, OverviewScreen, queued } from './OverviewMock';
+import { AppWindow, TicketsScreen } from './ProductWindow';
+import { scenes, WorkGroupScreen } from './WorkGroupMock';
 
-const statement =
-  'Forge runs your own Claude Code and Pi, with your CLAUDE.md, skills and hooks. It never touches their credentials. Your tickets stay in one SQLite file on your Mac.';
+type Frame = { short: string; caption: string; detail: string; page: string; attention?: boolean; screen: ReactNode };
 
-// The pinned film: the window tilts up flat, then the work-group story plays one step per slice of scroll.
-// All captions stay in the DOM as an ordered list (read in order, no aria-live); CSS shows only the current one.
+const frames: Frame[] = [
+  {
+    short: 'Write',
+    caption: 'Write the ticket.',
+    detail: 'Split it into subtickets and label them ready for agents.',
+    page: 'Tickets',
+    screen: <TicketsScreen />,
+  },
+  {
+    short: 'Queue',
+    caption: 'Queue it. Forge starts it when there is room.',
+    detail: 'Each project has a work group limit. Line up the week; the next group starts as one finishes.',
+    page: 'Work groups',
+    screen: (
+      <OverviewScreen
+        groups={[cards.drafts, cards.palette]}
+        queue={{ counted: 2, limit: 2, next: 'ATL-50 starts when a group finishes.', entries: queued }}
+      />
+    ),
+  },
+  {
+    short: 'Work',
+    caption: 'Read along as agents work.',
+    detail:
+      'One agent per subticket, each in its own Git worktree, under your own Claude Code or Pi. Each run reads like a chat.',
+    page: 'Work groups',
+    screen: <WorkGroupScreen scene={scenes.working} />,
+  },
+  {
+    short: 'Ask',
+    caption: 'One asks. The others keep going.',
+    detail: 'A question reaches you the moment it is asked. Only the agent that asked waits for your answer.',
+    page: 'Work groups',
+    attention: true,
+    screen: <WorkGroupScreen scene={scenes.asking} />,
+  },
+  {
+    short: 'Land',
+    caption: 'Checked and reviewed. Then it lands.',
+    detail:
+      'Forge integrates each ticket, then the combined steps run the full suites, a Standards and Spec review and a Ponytail review.',
+    page: 'Work groups',
+    screen: <WorkGroupScreen scene={scenes.landed} />,
+  },
+];
+
 export function Film() {
-  const ref = useRef<HTMLElement>(null);
-  const step = useScrollSteps(ref, frames.length);
-  // Below 900px the film is not pinned: every step stacks with its own static window at that frame.
-  const narrow = useMedia('(max-width: 899px)');
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const frame = frames[step];
   return (
-    <section ref={ref} className={`landing-film${narrow ? ' narrow' : ''}`} aria-label="How a work group runs">
-      <div className="film-stage">
-        <ol className="film-captions">
-          {frames.map((frame, index) => (
-            <li key={frame.short} aria-current={!narrow && index === step ? 'step' : undefined}>
-              <h2>{frame.caption}</h2>
-              <p>{frame.detail}</p>
-              {narrow && <ProductWindow frame={frame} />}
-            </li>
-          ))}
-        </ol>
-        {!narrow && (
-          <>
-            <div className="film-window">
-              <ProductWindow frame={frames[step]} />
-            </div>
-            <div className="film-steps" aria-hidden="true">
-              <div className="film-steps-track">
-                {frames.map((frame, index) => (
-                  <span key={frame.short} data-done={index <= step} />
-                ))}
-              </div>
-              <ol>
-                {frames.map((frame, index) => (
-                  <li key={frame.short} aria-current={index === step ? 'step' : undefined}>
-                    {frame.short}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </>
-        )}
+    <div className="landing-film">
+      <ol className="film-captions">
+        {frames.map(({ short, caption, detail }, index) => (
+          <li key={short} aria-current={index === step ? 'step' : undefined}>
+            <h2>{caption}</h2>
+            <p>{detail}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="film-window">
+        <AppWindow page={frame.page} attention={frame.attention} swap={frame.short}>
+          {frame.screen}
+        </AppWindow>
       </div>
-    </section>
-  );
-}
-
-// After the film: the statement's words light up one by one as it scrolls; the full sentence is always in the DOM.
-export function Statement() {
-  const ref = useRef<HTMLElement>(null);
-  useScrollSteps(ref, 1);
-  const words = statement.split(' ');
-  return (
-    <section ref={ref} className="landing-statement">
-      <div className="statement-stage">
-        <p style={{ ['--n' as string]: words.length }}>
-          {words.map((word, index) => (
-            <span key={index} style={{ ['--i' as string]: index }}>
-              {word}{' '}
+      <div className="film-steps" role="group" aria-label="Film" data-paused={paused || undefined}>
+        {frames.map(({ short }, index) => (
+          <button
+            key={short}
+            type="button"
+            className="quiet-action"
+            aria-current={index === step ? 'step' : undefined}
+            onClick={() => setStep(index)}
+          >
+            {/* The current bar's fill is the clock: when it ends, the next step shows. Reduced motion has no
+                animation, so there the film waits for a click. */}
+            <span className="film-bar">
+              <span data-done={index < step || undefined} onAnimationEnd={() => setStep((step + 1) % frames.length)} />
             </span>
-          ))}
-        </p>
+            {short}
+          </button>
+        ))}
+        <button type="button" className="quiet-action film-pause" onClick={() => setPaused(!paused)}>
+          {paused ? 'Play' : 'Pause'}
+        </button>
       </div>
-    </section>
+    </div>
   );
 }

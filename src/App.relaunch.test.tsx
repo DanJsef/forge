@@ -344,7 +344,7 @@ test('description opens in a safe local Markdown preview and only follows HTTP l
   expect(screen.getByRole('heading', { name: 'Notes' })).toBeVisible();
   expect(screen.getByText('first item')).toBeVisible();
   expect(screen.getByText('const local = true;')).toBeVisible();
-  expect(document.querySelector('img, iframe, script')).toBeNull();
+  expect(document.querySelector('img:not(.brand-mark), iframe, script')).toBeNull();
   for (const name of ['Script', 'Local file', 'Executable', 'Mail', 'Protocol relative']) {
     expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
   }

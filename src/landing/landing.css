@@ -1,4 +1,4 @@
-/* Landing page layout and motion (prototype A1, prototype/landing@f2a1574). Values are tokens only. */
+/* Landing page layout and motion. Values are tokens only. */
 .landing {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -41,20 +41,6 @@
     scale: 1.08;
   }
 }
-@keyframes drip {
-  0% {
-    transform: scaleY(0);
-  }
-  50% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 0;
-  }
-}
-
 /* ---------- Forge mark: the icon inline, so its spark pixels can flicker ---------- */
 .forge-mark {
   display: inline-block;
@@ -64,13 +50,13 @@
   width: 100%;
   height: 100%;
 }
-:is(.landing-hero, .landing-cta) .forge-mark rect[fill='#dcdcff'] {
+.landing-cta .forge-mark rect[fill='#dcdcff'] {
   animation: spark 1.8s steps(1) infinite;
 }
-:is(.landing-hero, .landing-cta) .forge-mark rect[fill='#dcdcff']:nth-child(3n) {
+.landing-cta .forge-mark rect[fill='#dcdcff']:nth-child(3n) {
   animation-delay: -0.6s;
 }
-:is(.landing-hero, .landing-cta) .forge-mark rect[fill='#dcdcff']:nth-child(3n + 1) {
+.landing-cta .forge-mark rect[fill='#dcdcff']:nth-child(3n + 1) {
   animation-delay: -1.2s;
 }
 
@@ -105,83 +91,113 @@
   color: var(--text);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: the copy and the install command beside the film ---------- */
 .landing-hero {
-  position: relative;
-  isolation: isolate;
   overflow-x: clip;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--landing-space-7);
-  min-height: calc(100vh - var(--nav-height));
-  padding: var(--landing-space-16) var(--space-6) var(--landing-space-35);
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: var(--landing-space-14);
+  padding: var(--landing-space-16) max(var(--space-6), calc(50% - 680px));
 }
-/* Brand light behind the mark: the one decorative exception to flat surfaces. */
-.landing-hero::before,
+/* Brand light behind the film and the closing section: the one decorative exception to flat surfaces. */
+.landing-film::before,
 .landing-cta::before {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 4%;
-  left: 50%;
-  width: 960px;
-  height: 960px;
-  translate: -50% 0;
+  /* It reaches over the hero's copy, whose Copy button must stay clickable. */
+  pointer-events: none;
   background: radial-gradient(closest-side, var(--brand-glow), transparent 70%);
   animation: breathe 9s ease-in-out infinite;
 }
-.landing-hero .forge-mark {
-  animation: rise 1s var(--ease) both;
-}
-.landing-hero h1 {
+.hero-copy {
   display: grid;
-  font-size: var(--display-hero);
+  justify-items: start;
+  gap: var(--space-6);
+}
+.hero-copy > * { animation: rise 1s var(--ease) both; }
+.hero-copy > :nth-child(2) { animation-delay: 0.1s; }
+.hero-copy > :nth-child(3) { animation-delay: 0.25s; }
+.hero-copy > :nth-child(4) { animation-delay: 0.4s; }
+.hero-copy > :nth-child(5) { animation-delay: 0.55s; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hero-copy h1 {
+  font-size: var(--display-section);
   font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   text-wrap: balance;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-}
-.landing-hero h1 span {
-  padding-bottom: 0.06em;
-  animation: rise 1.1s var(--ease) both;
-  animation-delay: calc(150ms + var(--i, 0) * 140ms);
-}
-.landing-quiet {
-  color: var(--text-muted);
 }
 .landing-lede {
   max-width: 44ch;
   color: var(--text-muted);
-  font-size: var(--display-lede);
+  font-size: var(--display-lede-small);
   line-height: 1.5;
-  animation: rise 1.1s var(--ease) 0.6s both;
 }
-.landing-actions {
+.hero-note { color: var(--text-muted); font-size: var(--type-secondary); }
+:is(.hero-note, .landing-muted) a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Install command ---------- */
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.landing-install {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  animation: rise 1.1s var(--ease) 0.75s both;
+  gap: var(--space-4);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface-sunken);
 }
-.landing-scroll {
-  position: absolute;
-  bottom: var(--space-8);
-  color: var(--text-muted);
-  font-size: var(--type-meta);
-}
-.landing-scroll::after {
-  content: '';
-  display: block;
-  width: 1px;
-  height: var(--space-10);
-  margin: var(--space-2) auto 0;
-  background: linear-gradient(var(--text-muted), transparent);
-  transform-origin: top;
-  animation: drip 2.2s ease-in-out infinite;
-}
+.landing-install code { min-width: 0; overflow-wrap: anywhere; text-align: left; font: var(--type-body)/1.6 var(--font-mono); -webkit-user-select: all; user-select: all; }
+.landing-install button { flex-shrink: 0; }
+/* One step per character of the command. */
+.hero-copy .landing-install code { animation: type 1.4s steps(41) 0.9s both; }
 
-/* ---------- Feature tiles ---------- */
+/* ---------- New since 0.17 ---------- */
+.landing-news { max-width: 1280px; margin: 0 auto; padding: var(--landing-space-14) var(--space-6); border-block: 1px solid var(--border); }
+.landing-news h2 { margin-bottom: var(--space-6); color: var(--text-muted); font-size: var(--type-secondary); font-weight: 600; }
+.landing-news ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); }
+.landing-news li { display: grid; align-content: start; gap: var(--space-2); font-size: var(--type-secondary); }
+.landing-news li span { color: var(--text-muted); line-height: 1.5; }
+.landing-news strong { font-size: var(--type-section); }
+
+/* ---------- Handbook: numbered chapters beside a sticky table of contents ---------- */
+/* Clipped sideways: a tilted mock is briefly wider than its column. */
+.landing-book { overflow-x: clip; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--landing-space-14); max-width: 1280px; margin: 0 auto; padding: var(--landing-space-16) var(--space-6) var(--landing-space-30); }
+.landing-toc { position: sticky; top: calc(var(--nav-height) + var(--space-8)); align-self: start; }
+.landing-toc ol { display: grid; gap: var(--space-3); list-style: decimal-leading-zero inside; color: var(--text-muted); font-size: var(--type-secondary); }
+.landing-toc a:hover { color: var(--text); }
+.landing-chapter { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: var(--landing-space-14); padding-block: var(--landing-space-14); border-top: 1px solid var(--border); scroll-margin-top: var(--nav-height); }
+.landing-chapter > div:first-child > h2 { margin: var(--space-2) 0 var(--space-4); font-size: var(--display-caption); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
+.landing-chapter > div:first-child > p { margin-bottom: var(--space-3); color: var(--text-muted); font-size: var(--type-section); line-height: 1.6; }
+.chapter-number { color: var(--text-muted); font: var(--type-secondary) var(--font-mono); }
+.landing-stack { display: grid; gap: var(--space-6); }
+.landing-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-4); }
+.landing-rows { display: grid; }
+.landing-rows .list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); }
+.landing-rows .list-row small { grid-column: 1; color: var(--text-muted); font-size: var(--type-secondary); }
+.landing-rows .list-row .chip { grid-area: 1 / 2 / span 2; align-self: center; }
+
+/* A chapter's mock follows its text: it tilts up flat, then its rows arrive one by one and the graph draws its routes. */
+.landing-mock { min-width: 0; container-type: inline-size; --pw-zoom: calc((100cqi - 2px) / 1360px); }
+.landing .landing-mock[data-reveal] { transform: perspective(1600px) translateY(56px) rotateX(16deg) scale(0.96); transform-origin: 50% 0; }
+.landing .landing-mock[data-in] { transform: none; }
+.landing-mock[data-in] :is(.queue-entry, .group-card-line, .landing-rows > li, .ticket-row-select, .git-row) { animation: pop 0.5s var(--ease) 0.7s both; }
+.landing-mock[data-in] :is(.queue-entry, .group-card-line, .landing-rows > li, .ticket-row-select, .git-row):nth-child(2) { animation-delay: 0.8s; }
+.landing-mock[data-in] :is(.queue-entry, .group-card-line, .landing-rows > li, .ticket-row-select, .git-row):nth-child(3) { animation-delay: 0.9s; }
+.landing-mock[data-in] :is(.queue-entry, .group-card-line, .landing-rows > li, .ticket-row-select, .git-row):nth-child(n + 4) { animation-delay: 1s; }
+/* Longer than the longest route. */
+.landing-mock .workflow-spine svg > path { stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+.landing-mock[data-in] .workflow-spine svg > path { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s ease-out 0.5s; }
+
+/* The Combined band is drawn 640px wide and shrinks to its column, as the 1360px product window does. */
+.spine-crop .workflow-spine { width: 640px; max-width: none; overflow: visible; zoom: min(1, calc(var(--pw-zoom) * 1360 / 640)); }
+.spine-crop :is(.spine-terminal, .spine-band:not([data-part='combined']), .spine-band > header > button) { display: none; }
+.spine-crop .spine-band::before { display: none; }
+
+/* ---------- Mock parts ---------- */
 @keyframes pop {
   from {
     opacity: 0;
@@ -193,79 +209,10 @@
     opacity: 0;
   }
 }
-.landing-features {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: var(--landing-space-40) var(--space-6) var(--landing-space-30);
-}
-.landing-features > h2 {
-  margin-bottom: var(--landing-space-14);
-  font-size: var(--display-section);
-  font-weight: 600;
-  text-wrap: balance;
-  letter-spacing: -0.035em;
-  text-align: center;
-}
-.landing-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-/* Tiles are .card; this lays them out only (span, flow, inner spacing). */
-.landing-tile {
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  overflow: hidden;
-  padding: var(--tile-padding);
-}
-.landing-tile.full {
-  grid-column: 1 / -1;
-}
-.landing-tile.half {
-  grid-column: span 3;
-}
-.landing-tile > h3 {
-  font-size: var(--type-stat);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.landing-tile > p {
-  margin-bottom: var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--type-section);
-  line-height: 1.55;
-}
-.landing-tile > .dialog {
-  width: 100%;
-}
-/* The app's palette is 80vh tall; in a tile it takes its content's height. */
-.landing-tile > .command-palette { height: auto; }
-/* The workflow tile: copy in a flexible column, the spine's Combined band at natural size in a fixed one. */
-.landing-tile.split { display: grid; grid-template-columns: minmax(0, 1fr) 640px; grid-auto-rows: min-content; column-gap: var(--landing-space-14); row-gap: var(--space-4); }
-.split > .spine-crop { grid-column: 2; grid-row: 1 / span 5; }
-.split > .landing-guarantees { font-size: var(--type-section); }
-.split > .split-note { color: var(--text-muted); font-size: var(--type-secondary); }
-.spine-crop .workflow-spine { width: 640px; overflow: visible; }
-.spine-crop :is(.spine-terminal, .spine-band:not([data-part='combined']), .spine-band > header > button) { display: none; }
-.spine-crop .spine-band::before { display: none; }
 .landing-bulk { display: grid; gap: var(--space-3); }
 .landing-bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .landing-bulk-bar .bulk-count { margin-right: auto; }
 .landing-bulk .stage-list { margin: 0; }
-.landing-guarantees {
-  display: grid;
-  gap: var(--space-4);
-  color: var(--text-muted);
-  font-size: var(--display-lede-small);
-  line-height: 1.5;
-}
-.landing-guarantees strong {
-  color: var(--text);
-  font-weight: 600;
-}
 .term,
 .pw-git {
   border: 1px solid var(--border);
@@ -329,100 +276,43 @@
 .pw-main-fixed { display: flex; flex-direction: column; }
 .pw-main-fixed .workspace-topbar { margin-inline: 0; }
 .pw-main-fixed .live-workbench { flex: 1; height: auto; }
-/* The picture still shows the work group view from before its run list, so it keeps that layout here. */
-.pw .live-workbench { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); }
-.workbench-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: var(--space-6); flex: 1; min-height: 0; }
-.workbench-layout > section { min-width: 0; }
-.workbench-overview { overflow: auto; scrollbar-gutter: stable; padding-right: var(--space-1); }
-.workbench-overview > * + * { margin-top: var(--space-6); }
-.workbench-overview h2 { margin-bottom: var(--space-2); font-size: var(--type-body); font-weight: 600; }
-.executable-work, .integration-panel { padding-top: var(--space-4); border-top: 1px solid var(--border); }
-.integration-panel > code { display: block; margin-bottom: var(--space-2); font-size: var(--type-secondary); }
-.outcome-progress { color: var(--text-muted); font-size: var(--type-secondary); font-variant-numeric: tabular-nums; }
-.outcome-progress strong { margin-right: var(--space-2); color: var(--text); font-size: var(--type-stat); font-weight: 500; }
-.outcome-progress strong span { color: var(--text-muted); font-size: var(--type-section); }
-.outcome-progress .progress-track { margin-top: var(--space-3); }
-.executable-work h3 { padding-block: var(--space-1) var(--space-2); color: var(--text-muted); font-size: var(--type-secondary); font-weight: 400; }
-.scope-ticket-list li > p { margin: var(--space-1) var(--space-3) var(--space-2); }
-.work-item-copy { display: grid; flex: 1; gap: var(--space-1); min-width: 0; }
-.work-item-copy strong { font-weight: 500; }
-.work-item-copy small { color: var(--text-muted); font-size: var(--type-secondary); }
-.assignment-toolbar > button { flex-shrink: 0; }
-.assignment-picker { flex: 1; min-width: 0; }
-.assignment-picker select { width: 100%; min-width: 0; }
-.pw .assignment-body { padding: var(--space-3); }
-:where(.pw .assignment-body > *) { margin-top: 0; }
-.pw .assignment-body > p { margin-block: var(--space-2); }
-.assignment-reports { max-height: 25vh; margin-block: var(--space-2); overflow: auto; }
-.conversation-message { padding-left: var(--space-4); border-left: 2px solid var(--border); }
-.conversation-user { padding: var(--space-3) var(--space-4); background: var(--surface-raised); }
-.inspector-views { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); border-bottom: 1px solid var(--border); }
-.scope-section { padding-top: var(--space-4); border-top: 1px solid var(--border); }
-.scope-section h3 { margin-bottom: var(--space-2); font-size: var(--type-secondary); font-weight: 600; }
-.conversation-tool { margin-block: var(--space-3); min-width: 0; }
-.conversation-tool h5 { margin-bottom: var(--space-2); font-size: var(--type-body); font-weight: 500; }
-.tool-status { margin-left: var(--space-2); font-weight: 400; }
-.tool-success { color: var(--success); }
-.pw .inspector-content { min-height: 120px; }
-.pw .inspector-content article h4 { margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--type-secondary); font-weight: 500; }
-.message-composer { padding-top: var(--space-3); border-top: 1px solid var(--border); }
-.message-composer textarea { display: block; min-width: 0; min-height: 72px; max-height: 160px; }
-.composer-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
-.composer-actions > span { color: var(--text-muted); font-size: var(--type-secondary); }
-.pw-conversation { display: flex; flex-direction: column; justify-content: flex-end; }
+/* The app lays the open work group out by its container's width; here that is the window's main area, not the page. */
+.pw-main-fixed { container-type: inline-size; }
+.pw .inspector-stage { overflow: hidden; }
+/* Bottom-aligned, as a conversation the operator follows. */
+.pw .pw-conversation { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-4); height: 100%; overflow: hidden; }
+.pw-conversation { min-height: 0; }
+.pw .pw-conversation > * { margin-block: 0; }
+/* The app docks the queue beside the cards from 1100px of viewport; this window is always 1360px wide, 760px high. */
+.pw .work-groups-overview { --queue-height: 708px; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: 708px; margin: 0 calc(-1 * var(--space-6)) 0 0; padding-top: 0; }
+.pw .work-groups-overview > .work-groups-section { grid-column: 1; padding-top: var(--space-6); }
+.pw .work-groups-overview > .queue-panel { grid-area: 1 / 2; align-self: stretch; }
 
-/* ---------- Film: pinned for ~560vh while the story plays; JS writes scroll progress to --p ---------- */
+/* ---------- Film: one window that plays its steps on a loop ---------- */
 @keyframes swap { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
-.landing-film { height: 560vh; }
-.film-stage {
-  position: sticky;
-  top: var(--nav-height);
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--space-6);
-  height: calc(100vh - var(--nav-height));
-  padding-inline: var(--space-6);
-  overflow: hidden;
-  /* The zoom that fits the 1360px screen plus its border into this stage's content box (cqi resolves here). */
-  --pw-fit: calc((100cqi - 2px) / 1360px);
-  /* The zoom whose 760px screen leaves room for the caption (~111px), two gaps, the window bar and the step bar,
-     plus --space-3 of slack for fonts that set the caption taller (CI). */
-  --pw-fit-y: calc((100vh - var(--nav-height) - 220px - var(--space-3)) / 760px);
-  container-type: inline-size;
-}
-/* Every caption is in the list; they share one grid cell and only the current one is visible. */
+@keyframes film-step { from { transform: scaleX(0); } }
+.landing-film { position: relative; isolation: isolate; container-type: inline-size; display: grid; justify-items: center; gap: var(--space-4); width: 100%; --pw-zoom: min(0.74, calc((100cqi - 2px) / 1360px)); animation: rise 1.1s var(--ease) 0.3s both; }
+.landing-film::before { inset: -20%; }
+/* Every caption is in the list; they share one grid cell, sized for the longest, and only the current one is visible. */
 .film-captions { display: grid; min-height: 100px; text-align: center; }
-.film-captions li { grid-area: 1 / 1; display: grid; justify-items: center; gap: var(--space-2); opacity: 0; }
+.film-captions li { grid-area: 1 / 1; display: grid; align-content: end; justify-items: center; gap: var(--space-2); opacity: 0; }
 .film-captions li[aria-current='step'] { opacity: 1; animation: swap 0.6s var(--ease) both; }
 /* The hidden captions sit over the shown one; let the pointer through so selection lands on the visible text. */
-.landing-film:not(.narrow) .film-captions li:not([aria-current]) { pointer-events: none; }
-.film-captions h2 { font-size: var(--display-caption); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.film-captions li:not([aria-current]) { pointer-events: none; }
+.film-captions h2 { font-size: var(--display-caption-narrow); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .film-captions p { max-width: 60ch; color: var(--text-muted); font-size: var(--display-lede-small); }
-.film-window {
-  --pw-zoom: min(0.74, var(--pw-fit), var(--pw-fit-y));
-  --t: min(1, calc(var(--p, 0) * 5));
-  transform: perspective(2000px) rotateX(calc((1 - var(--t)) * 32deg)) scale(calc(0.84 + var(--t) * 0.16));
-  transform-origin: 50% 0;
-  opacity: calc(0.4 + var(--t) * 0.6);
-  will-change: transform;
-}
-/* The step bar fills by transform, not background, so scrolling only changes transform and opacity. */
-.film-steps { display: grid; gap: var(--space-2); width: min(480px, 100%); }
-.film-steps-track { display: flex; gap: var(--space-1); height: 4px; }
-.film-steps-track > span { flex: 1; overflow: hidden; border-radius: var(--radius-control); background: var(--border); }
-.film-steps-track > span::after { content: ''; display: block; height: 100%; background: var(--success); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); }
-.film-steps-track > [data-done='true']::after { transform: none; }
-.film-steps ol { display: grid; grid-template-columns: repeat(5, 1fr); font-size: var(--type-secondary); text-align: center; }
-.film-steps li { opacity: 0.6; transition: opacity 0.4s; }
-.film-steps li[aria-current='step'] { opacity: 1; }
-@media (max-height: 820px) { .film-window { --pw-zoom: min(0.62, var(--pw-fit), var(--pw-fit-y)); } }
-
-/* ---------- Statement: words light up with scroll; unlit words keep 3:1 contrast (opacity floor 0.45) ---------- */
-.landing-statement { height: 240vh; }
-.statement-stage { position: sticky; top: var(--nav-height); display: grid; place-items: center; height: calc(100vh - var(--nav-height)); padding-inline: var(--space-6); }
-.landing-statement p { max-width: 980px; font-size: var(--display-statement); font-weight: 600; line-height: 1.18; letter-spacing: -0.03em; text-wrap: pretty; }
-.landing-statement span { opacity: clamp(0.45, calc(var(--p, 0) * var(--n, 1) * 1.4 - var(--i, 0)), 1); transition: opacity 0.15s linear; }
+.film-steps { display: flex; align-items: end; gap: var(--space-1); width: min(560px, 100%); }
+/* Block, not the quiet action's inline-flex: the bar sits above the label. */
+.film-steps button { display: block; flex: 1; min-width: 0; padding: var(--space-2) 0; }
+.film-steps button[aria-current] { color: var(--text); }
+.film-steps .film-pause { flex: 0 0 56px; }
+.film-bar { display: block; height: 4px; margin-bottom: var(--space-2); overflow: hidden; border-radius: var(--radius-control); background: var(--border); }
+.film-bar > span { display: block; height: 100%; background: var(--success); transform: scaleX(0); transform-origin: left; }
+.film-bar > [data-done],
+.film-steps [aria-current] .film-bar > span { transform: none; }
+/* The film's only clock: Film.tsx shows the next step when this ends. */
+.film-steps [aria-current] .film-bar > span { animation: film-step 6s linear; }
+.film-steps[data-paused] .film-bar > span { animation-play-state: paused; }
 
 /* ---------- Closing call to action ---------- */
 .landing-cta {
@@ -434,6 +324,9 @@
 }
 .landing-cta::before {
   top: 50%;
+  left: 50%;
+  width: 960px;
+  height: 960px;
   translate: -50% -50%;
 }
 .landing-cta > div {
@@ -453,95 +346,63 @@
   font-size: var(--type-body);
 }
 
-/* ---------- Narrow screens: display type scales down so nothing scrolls sideways ---------- */
-/* The workflow tile stacks before its copy column beside the 640px drawing gets thin. */
-@media (max-width: 1100px) {
-  .landing-tile.split { grid-template-columns: minmax(0, 1fr); }
-  .split > .spine-crop { grid-column: auto; grid-row: auto; overflow-x: auto; }
+/* The queue and the paused card stack before their column gets too thin for two. */
+@media (max-width: 1199px) {
+  .landing-pair { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Narrow screens: one column, smaller display type ---------- */
 @media (max-width: 899px) {
-  /* As in prototype A1, the section links give way on a phone and the call to action stays. */
-  .landing-nav nav {
+  /* The section links give way on a phone and Install stays at the right edge. */
+  .landing-nav nav,
+  .landing-toc {
     display: none;
   }
-  .landing-hero h1 {
-    font-size: var(--display-hero-narrow);
+  .landing-nav > .secondary-button {
+    margin-left: auto;
+  }
+  .landing-hero,
+  .landing-news ul,
+  .landing-book,
+  .landing-chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-hero {
+    padding-inline: var(--space-4);
+  }
+  .hero-copy h1 {
+    font-size: var(--display-section-narrow);
   }
   .landing-cta h2 {
     font-size: var(--display-cta-narrow);
-  }
-  .landing-features > h2 {
-    font-size: var(--display-section-narrow);
-  }
-  .landing-statement p {
-    font-size: var(--display-statement-narrow);
-  }
-  .landing-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .landing-tile,
-  .landing-tile.full,
-  .landing-tile.half {
-    grid-column: auto;
-  }
-  /* Phones: the palette tile keeps two sections, stacked. */
-  .landing-tile .command-grid { grid-template: auto auto / minmax(0, 1fr); }
-  .landing-tile .command-section { grid-area: auto; }
-  .landing-tile .command-section:not(.command-tickets, .command-work-groups) { display: none; }
-
-  /* Stacked film: no pin, every caption and window shown; the window zoom steps down with the width. */
-  .landing-film.narrow {
-    height: auto;
-    padding-block: var(--space-8);
-  }
-  .landing-film.narrow .film-stage {
-    position: static;
-    height: auto;
-    padding-inline: var(--space-4);
-  }
-  .landing-film.narrow .film-captions {
-    gap: var(--landing-space-16);
-  }
-  .landing-film.narrow .film-captions li {
-    grid-area: auto;
-    gap: var(--space-4);
-    opacity: 1;
-  }
-  .landing-film.narrow .film-captions h2 {
-    font-size: var(--display-caption-narrow);
-  }
-  .landing-film.narrow .pw {
-    --pw-zoom: var(--pw-fit);
-    margin-top: var(--space-2);
   }
 }
 /* Every product window is the 1360px desktop app, so undo the app's own narrow-viewport rules inside them. */
 @media (max-width: 900px) {
   .pw .ticket-row { flex-wrap: nowrap; }
   .pw .ticket-row-tail { max-width: none; flex-wrap: nowrap; }
+  .pw .ticket-query .query-sort { margin-left: auto; }
 }
 @media (max-width: 700px) {
   .pw .project-rail { border-right: 1px solid var(--border); border-bottom: 0; }
   .pw .project-navigation { display: grid; }
   .pw .project-navigation > span { width: auto; }
-  .inspector-views { gap: var(--space-3); }
-  .pw .inspector-content { min-height: 120px; padding-block: var(--space-4); }
   .pw .workspace { padding: 0 var(--space-6) var(--space-10); }
   .pw :is(.workspace-topbar, .ticket-query, .stage-list) { margin-inline: calc(-1 * var(--space-6)); }
   .pw .pw-main-fixed .workspace-topbar { margin-inline: 0; }
-  .pw .live-workbench section.scope-attention { max-height: 96px; }
 }
 
-/* Without typed calc division (a length over a length), --pw-fit is invalid and zoom falls back to 1: use fixed zooms. */
-/* shortcut: fixed bands crop the pinned window at 900-1050px wide and on short windows; drop once every target browser divides lengths. */
+/* Without typed calc division (a length over a length), --pw-zoom is invalid: use fixed zooms that fit each width. */
+/* shortcut: windows and the workflow graph are a little smaller than their column there; drop once every target browser divides lengths. */
 @supports not (width: calc(1px * (1px / 1px))) {
-  .film-window { --pw-zoom: 0.74; }
-  @media (max-height: 820px) { .film-window { --pw-zoom: 0.62; } }
-  .landing-film.narrow .pw { --pw-zoom: 0.6; }
-  @media (max-width: 849px) { .landing-film.narrow .pw { --pw-zoom: 0.5; } }
-  @media (max-width: 712px) { .landing-film.narrow .pw { --pw-zoom: 0.4; } }
-  @media (max-width: 576px) { .landing-film.narrow .pw { --pw-zoom: 0.3; } }
-  @media (max-width: 440px) { .landing-film.narrow .pw { --pw-zoom: 0.2; } }
+  .landing-film { --pw-zoom: 0.56; }
+  .landing-mock { --pw-zoom: 0.43; }
+  @media (max-width: 1399px) { .landing-film { --pw-zoom: 0.47; } .landing-mock { --pw-zoom: 0.39; } }
+  @media (max-width: 1199px) { .landing-film { --pw-zoom: 0.34; } .landing-mock { --pw-zoom: 0.25; } }
+  @media (max-width: 899px) { :is(.landing-film, .landing-mock) { --pw-zoom: 0.5; } }
+  @media (max-width: 729px) { :is(.landing-film, .landing-mock) { --pw-zoom: 0.4; } }
+  @media (max-width: 593px) { :is(.landing-film, .landing-mock) { --pw-zoom: 0.3; } }
+  @media (max-width: 457px) { :is(.landing-film, .landing-mock) { --pw-zoom: 0.19; } }
 }
 
 /* ---------- Reduced motion: final states, no movement ---------- */
@@ -552,15 +413,16 @@
     animation: none !important;
     transition: none !important;
   }
-  .landing [data-reveal] {
+  .landing [data-reveal],
+  .landing .landing-mock[data-reveal] {
     opacity: 1;
     transform: none;
   }
-  .film-window {
-    transform: none;
-    opacity: 1;
+  .landing-mock .workflow-spine svg > path {
+    stroke-dashoffset: 0;
   }
-  .landing-statement span {
-    opacity: 1;
+  /* The film does not play, so there is nothing to pause. */
+  .film-steps .film-pause {
+    display: none;
   }
 }

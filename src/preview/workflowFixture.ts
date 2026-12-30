@@ -45,6 +45,12 @@ export function previewWorkflow(): Workflow {
         [outcome('passed', 'Every suite passed.', 'Review'), outcome('failed', 'A suite failed.', 'Repair', 'fresh')],
       ),
       step(
+        'Repair',
+        'implementer',
+        [['', 'Fix the suite failures below with /tdd. Commit.']],
+        [outcome('fixed', 'Every suite failure is fixed.', 'Verify')],
+      ),
+      step(
         'Review',
         'reviewer',
         [
@@ -70,12 +76,6 @@ export function previewWorkflow(): Workflow {
         'implementer',
         [['', 'Fix the findings below with /tdd. Run the full suites. Commit.']],
         [outcome('fixed', 'Every finding is fixed.', 'Ponytail')],
-      ),
-      step(
-        'Repair',
-        'implementer',
-        [['', 'Fix the suite failures below with /tdd. Commit.']],
-        [outcome('fixed', 'Every suite failure is fixed.', 'Verify')],
       ),
     ],
   };

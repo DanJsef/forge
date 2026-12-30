@@ -224,12 +224,11 @@ Above an open work group's conversation stand only notices that concern the whol
 
 ## Landing surface
 
-The teaser landing page (`src/landing/`, [ADR 0012](../adr/0012-landing-page-second-vite-entry.md)) extends Quiet; it does not replace it. Four exceptions are approved for the landing surface only. Their tokens live in `src/design/landing-tokens.css`, which only the landing page loads, and they never appear in the app:
+The landing page (`src/landing/`, [ADR 0012](../adr/0012-landing-page-second-vite-entry.md)) extends Quiet; it does not replace it. Three exceptions are approved for the landing surface only. Their tokens live in `src/design/landing-tokens.css`, which only the landing page loads, and they never appear in the app:
 
-1. Prototype A1's display and lede sizes, which the app's type scale lacks (`--display-*`): headings above the app's 31px maximum, the narrow-screen caption and statement sizes, and the 21px and 17px ledes. Other landing text uses the app's `--type-*` tokens.
-2. The soft violet brand glow behind the hero and the call to action (`--brand-glow`).
-3. 32px tile padding instead of the standard card's 16px (`--tile-padding`).
-4. The product window: its traffic-light dots (`--window-dot`, `--window-dot-radius`), the overlay shadow that lifts it off the page, and a terminal box that has no app equivalent.
+1. Display and lede sizes, which the app's type scale lacks (`--display-*`): the headline, chapter, film caption and closing headings with their narrow-screen sizes, and the 17px lede. Other landing text uses the app's `--type-*` tokens.
+2. The soft violet brand glow behind the film and the closing section (`--brand-glow`).
+3. The product window: its traffic-light dots (`--window-dot`, `--window-dot-radius`), the overlay shadow that lifts it off the page, and a terminal box that has no app equivalent.
 
 The same sheet names the page layout the app's `--space-*` scale does not reach (`--nav-height`, `--landing-space-*`); these are layout values, not visual exceptions.
 

@@ -58,22 +58,22 @@ fn new_projects_receive_the_default_workflow() {
         routes(&workflow.combined),
         owned(&[
             ("Verify", &["passed -> Review", "failed -> Repair [fresh]"]),
+            ("Repair", &["fixed -> Verify"]),
             ("Review", &["changes_required -> Fix [fresh]", "approved -> Ponytail"]),
             ("Ponytail", &["ship -> done", "changes_required -> Fix [fresh]"]),
             ("Fix", &["fixed -> Ponytail"]),
-            ("Repair", &["fixed -> Verify"]),
         ])
     );
-    let review = &workflow.combined[1];
+    let review = &workflow.combined[2];
     assert_eq!(review.role, StepRole::Reviewer);
     assert_eq!(
         review.targets.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(),
         ["Standards", "Spec"]
     );
     assert!(review.targets.iter().all(|t| t.target.contains("/code-review")));
-    assert!(workflow.combined[2].targets[0].target.contains("/ponytail-review"));
-    assert_eq!(workflow.combined[3].role, StepRole::Implementer);
-    let repair = &workflow.combined[4];
+    assert!(workflow.combined[3].targets[0].target.contains("/ponytail-review"));
+    assert_eq!(workflow.combined[4].role, StepRole::Implementer);
+    let repair = &workflow.combined[1];
     assert_eq!(repair.role, StepRole::Implementer);
     assert!(repair.targets[0].target.contains("/tdd"));
     assert!(!repair.targets[0].target.contains("full suites"), "Verify reruns them");
@@ -141,7 +141,7 @@ fn saving_rejects_workflows_that_would_stall_and_keeps_the_settings() {
         ),
         (
             "unreachable done",
-            |w| w.combined[2].outcomes[0].next = Some("Fix".into()),
+            |w| w.combined[3].outcomes[0].next = Some("Fix".into()),
             "can never reach done",
         ),
         ("empty ticket workflow", |w| w.ticket.clear(), "at least one step"),
@@ -152,7 +152,7 @@ fn saving_rejects_workflows_that_would_stall_and_keeps_the_settings() {
         ),
         (
             "blank model",
-            |w| w.combined[1].model = Some(" ".into()),
+            |w| w.combined[2].model = Some(" ".into()),
             "explicit model",
         ),
         (
@@ -162,7 +162,7 @@ fn saving_rejects_workflows_that_would_stall_and_keeps_the_settings() {
         ),
         (
             "unnamed parallel target",
-            |w| w.combined[1].targets[1].name = "".into(),
+            |w| w.combined[2].targets[1].name = "".into(),
             "distinct names",
         ),
     ];
@@ -201,8 +201,8 @@ fn workflow_updates_are_revision_guarded_replayable_and_durable() {
     explore.outcomes.truncate(1);
     explore.outcomes[0].next = None;
     workflow.preparation.push(explore);
-    workflow.combined[3].runtime = AgentRuntime::ClaudeCode;
-    workflow.combined[3].model = Some("opus".into());
+    workflow.combined[4].runtime = AgentRuntime::ClaudeCode;
+    workflow.combined[4].model = Some("opus".into());
     let saved = update(&store, "edit", &initial.revision, workflow.clone()).unwrap();
     assert!(saved.changed);
     assert_ne!(saved.settings.revision, initial.revision);
@@ -282,9 +282,9 @@ fn stored_role_profiles_migrate_to_the_default_workflow_with_their_selections() 
             combined,
             [
                 opus,
+                opus,
                 (AgentRuntime::Pi, Some("provider/review"), Some("high")),
                 (AgentRuntime::ClaudeCode, Some("sonnet"), Some("high")),
-                opus,
                 opus,
             ]
         );
@@ -404,13 +404,13 @@ fn opening_a_store_with_the_old_combined_routing_adds_repair_and_keeps_customiza
         routes(&workflow.combined),
         owned(&[
             ("Verify", &["passed -> Review", "failed -> Repair [fresh]"]),
+            ("Repair", &["fixed -> Verify"]),
             ("Review", &["changes_required -> Fix [fresh]", "approved -> Ponytail"]),
             ("Ponytail", &["ship -> done", "changes_required -> Fix [fresh]"]),
             ("Fix", &["fixed -> Ponytail"]),
-            ("Repair", &["fixed -> Verify"]),
         ])
     );
-    let repair = &workflow.combined[4];
+    let repair = &workflow.combined[1];
     assert_eq!(
         selections(repair),
         (AgentRuntime::ClaudeCode, Some("opus"), Some("high"))
@@ -421,7 +421,7 @@ fn opening_a_store_with_the_old_combined_routing_adds_repair_and_keeps_customiza
             runtime: AgentRuntime::ClaudeCode,
             model: Some("opus".into()),
             reasoning: Some("high".into()),
-            ..Workflow::default().combined[4].clone()
+            ..Workflow::default().combined[1].clone()
         }
     );
     assert_eq!(
@@ -500,7 +500,7 @@ fn command_steps_save_in_every_part_and_reject_an_empty_command() {
         0,
         forge_core::WorkflowStep::command("Setup", "./setup \"$FORGE_TICKET\"", Some("Implement")),
     );
-    workflow.combined[2].outcomes[0].next = Some("Teardown".into());
+    workflow.combined[3].outcomes[0].next = Some("Teardown".into());
     workflow
         .combined
         .push(forge_core::WorkflowStep::command("Teardown", "./teardown", None));
@@ -565,17 +565,17 @@ fn parallel_targets_save_their_own_agents_and_a_single_target_cannot() {
         })
     };
     let mut workflow = initial.workflow.clone();
-    workflow.combined[1].targets[1].agent = own(Some("opus"), None);
+    workflow.combined[2].targets[1].agent = own(Some("opus"), None);
     let saved = update(&store, "agents", &initial.revision, workflow.clone()).unwrap();
     assert_eq!(saved.settings.workflow, workflow);
     assert_eq!(store.project_execution_settings("AT").unwrap().workflow, workflow);
 
     let mut empty_model = workflow.clone();
-    empty_model.combined[1].targets[1].agent = own(Some(" "), None);
+    empty_model.combined[2].targets[1].agent = own(Some(" "), None);
     let mut empty_reasoning = workflow.clone();
-    empty_reasoning.combined[1].targets[1].agent = own(None, Some(""));
+    empty_reasoning.combined[2].targets[1].agent = own(None, Some(""));
     let mut only_target = workflow.clone();
-    only_target.combined[1].targets.remove(0);
+    only_target.combined[2].targets.remove(0);
     for (case, broken, message) in [
         ("empty model", empty_model, "Combined step “Review”, target “Spec”"),
         ("empty reasoning", empty_reasoning, "nonempty explicit reasoning"),

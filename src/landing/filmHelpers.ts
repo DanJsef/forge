@@ -1,25 +1,35 @@
-import type { Page } from '@playwright/test';
-import { frames } from './story';
+import { expect, type Page } from '@playwright/test';
 
-// The film's captions as written, an independent check on the story data the page renders.
+// The film's captions as written, an independent check on the story the page renders.
 export const captions = [
   'Write the ticket.',
-  'Start a work group.',
-  'Agents work. One needs you.',
-  'Answer, and work continues.',
+  'Queue it. Forge starts it when there is room.',
+  'Read along as agents work.',
+  'One asks. The others keep going.',
   'Checked and reviewed. Then it lands.',
 ];
+export const steps = ['Write', 'Queue', 'Work', 'Ask', 'Land'];
 
-export const film = (page: Page) => page.getByRole('region', { name: 'How a work group runs' });
+export const film = (page: Page) => page.locator('.landing-film');
+export const stepButton = (page: Page, name: string) => film(page).getByRole('button', { name, exact: true });
+export const installs = (page: Page) => page.locator('.landing-install');
 
-// Scrolls so the film's progress sits in the middle of `step`'s slice.
-export async function scrollToStep(page: Page, step: number) {
-  await page.evaluate(
-    ([step, steps]) => {
-      const film = document.querySelector<HTMLElement>('.landing-film')!;
-      const top = film.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, top + (film.offsetHeight - window.innerHeight) * ((step + 0.5) / steps));
-    },
-    [step, frames.length],
-  );
+export async function expectStep(page: Page, step: number) {
+  await expect(film(page).locator('.film-captions li[aria-current="step"] h2')).toHaveText(captions[step]);
+  await expect(stepButton(page, steps[step])).toHaveAttribute('aria-current', 'step');
+  await expect(film(page).locator('.film-steps button[aria-current]')).toHaveCount(1);
 }
+
+// The step's clock is its bar's animation; ending it stands for waiting out the 6 seconds.
+export const stepClocks = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => (animation as CSSAnimation).animationName === 'film-step')
+      .map((animation) => ({ state: animation.playState, duration: animation.effect!.getTiming().duration })),
+  );
+export const finishStep = (page: Page) =>
+  page.evaluate(() => {
+    for (const animation of document.getAnimations())
+      if ((animation as CSSAnimation).animationName === 'film-step') animation.finish();
+  });

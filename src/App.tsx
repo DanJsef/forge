@@ -9,6 +9,7 @@ import { ProjectDialog } from './ProjectDialog';
 import { TicketWorkspace } from './TicketWorkspace';
 import { StartBlockerContext, type LaunchForm } from './StartWorkGroup';
 import { Workbench } from './Workbench';
+import appIcon from '../src-tauri/icons/app-icon.svg';
 import { attentionCount, isLiveGroup } from './WorkGroupsOverview';
 import { useReread } from './useWorkGroupQueue';
 import type { CreateProject, Project, ProjectTicketCount, ReleaseIdentity, RenameProject } from './generated/contracts';
@@ -606,9 +607,7 @@ export function App({
         aria-hidden={modalOpen ? true : undefined}
       >
         <div className="brand-row">
-          <span className="brand-mark" aria-hidden="true">
-            F
-          </span>
+          <img className="brand-mark" src={appIcon} alt="" />
           <span className="brand-name">Forge</span>
         </div>
         <button

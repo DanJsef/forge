@@ -1,22 +1,72 @@
 import { expect, test } from '@playwright/test';
 import { unknownInertClasses } from './classGuard';
+import { installs } from './filmHelpers';
 
-test('the call to action is a disabled "Coming soon" button in the nav, the hero and the closing section', async ({
-  page,
-}) => {
+const command = 'brew install --cask danjsef/tap/forge-app';
+const lede =
+  'Plan tickets. Queue them. Claude Code and Pi carry them out in parallel through your workflows, and you decide what lands.';
+const guide = 'https://github.com/DanJsef/forge/blob/main/docs/installation.md';
+
+test('Copy puts the Homebrew command on the clipboard and then reads "Copied"', async ({ page }) => {
+  await page.addInitScript(() => {
+    const written: string[] = [];
+    Object.assign(window, { written });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => void written.push(text) },
+    });
+  });
   await page.goto('/');
-  const ctas = page.getByRole('button', { name: 'Coming soon' });
-  await expect(ctas).toHaveCount(3);
-  for (const cta of await ctas.all()) await expect(cta).toBeDisabled();
-  await expect(page.getByRole('banner').getByRole('button', { name: 'Coming soon' })).toBeVisible();
-  await expect(page.locator('.landing-hero').getByRole('button', { name: 'Coming soon' })).toBeVisible();
+  await expect(installs(page)).toHaveCount(2);
+  for (const install of await installs(page).all()) {
+    await expect(install.locator('code')).toHaveText(command);
+    await install.getByRole('button', { name: 'Copy', exact: true }).click();
+    await expect(install.getByRole('button')).toHaveText('Copied');
+  }
+  expect(await page.evaluate(() => (window as unknown as { written: string[] }).written)).toEqual([command, command]);
 });
 
-test('the hero\'s "See the features" link goes to the features section', async ({ page }) => {
+for (const [refusal, clipboard] of [
+  ['refuses', 'rejecting'],
+  ['is missing', 'missing'],
+]) {
+  test(`when the clipboard ${refusal}, Copy stays and one click selects the whole command`, async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await page.addInitScript((clipboard) => {
+      const value =
+        clipboard === 'missing' ? undefined : { writeText: () => Promise.reject(new Error('NotAllowedError')) };
+      Object.defineProperty(navigator, 'clipboard', { value });
+    }, clipboard);
+    await page.goto('/');
+    const install = installs(page).first();
+    await install.getByRole('button').click();
+    await expect(install.getByRole('button')).toHaveText('Copy');
+    await install.locator('code').click();
+    expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe(command);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the page links to the installation guide and the source, and offers no source build', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.landing-hero').getByRole('link', { name: 'See the features' }).click();
-  await expect(page).toHaveURL(/#features$/);
-  await expect(page.locator('#features')).toBeInViewport();
+  const link = (name: string) => page.getByRole('link', { name });
+  await expect(link('Approve it once in System Settings')).toHaveAttribute('href', `${guide}#approve-forge-once`);
+  await expect(link('Installation guide')).toHaveAttribute('href', guide);
+  await expect(link('GitHub')).toHaveAttribute('href', 'https://github.com/DanJsef/forge');
+  for (const gone of ['Build from source', 'Coming soon']) await expect(page.getByText(gone)).toHaveCount(0);
+});
+
+test('the navigation leads to what is new, the handbook and the install command', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  for (const [name, target] of [
+    ['New in 0.19', '#new-title'],
+    ['Handbook', '#tickets h2'],
+    ['Install', '#get .landing-install'],
+  ]) {
+    await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
+    await expect(page.locator(target)).toBeInViewport();
+  }
 });
 
 test('the class-name guard flags an inert element whose class no loaded stylesheet defines', async ({ page }) => {
@@ -50,7 +100,8 @@ test('the static page carries its title, description, OG image, favicon and noin
   await expect(page).toHaveTitle('Forge: plan the work, agents carry it out');
   const meta = (selector: string) => page.locator(selector).getAttribute('content');
   expect(await meta('meta[name="robots"]')).toBe('noindex');
-  expect(await meta('meta[name="description"]')).toContain('local-first project manager for macOS');
+  for (const description of ['meta[name="description"]', 'meta[property="og:description"]'])
+    expect(await meta(description)).toBe(lede);
   expect(await meta('meta[property="og:image"]')).toBe('https://forge.danieljosef.dev/og.png');
   expect(await meta('meta[property="og:image:width"]')).toBe('1200');
   expect(await meta('meta[property="og:image:height"]')).toBe('630');
@@ -69,12 +120,32 @@ test('the page makes no request to any origin but its own', async ({ page, baseU
   expect([...origins].filter((origin) => origin !== new URL(baseURL!).origin && origin !== 'null')).toEqual([]);
 });
 
-test('the hero, closing headline and requirements line read as written', async ({ page }) => {
+test('the hero, the news strip and the closing section read as written', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Plan the work.Agents carry it out.You decide what lands.',
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The project manager your coding agents work from.');
+  await expect(page.locator('.landing-lede')).toHaveText(lede);
+  await expect(page.locator('.landing-hero .chip:not([inert] *)')).toHaveText([
+    'Open source · MIT',
+    '0.19',
+    'Apple Silicon · macOS 27 or newer',
+  ]);
+  await expect(page.locator('#new li strong')).toHaveText([
+    'Work groups read like a chat',
+    'A queue per project',
+    'Pause, quit, resume',
+    'Named workflows',
+    'An agent per target',
+  ]);
+  await expect(page.locator('#get h2')).toHaveText('Own the work.Let agents do it.');
+  await expect(page.locator('#get .landing-muted')).toHaveText(
+    'Apple Silicon · macOS 27 or newer · MIT licensed · Installation guide',
   );
-  await expect(page.getByText('Apple Silicon · macOS 27 or newer', { exact: true })).toBeVisible();
+});
+
+test('at 1440x900 the next section starts within one screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  expect((await page.locator('#new').boundingBox())!.y).toBeLessThan(900);
 });
 
 test('the closing section reveals once as it scrolls into view', async ({ page }) => {
@@ -88,7 +159,7 @@ test('the closing section reveals once as it scrolls into view', async ({ page }
   await expect(closing).toHaveCSS('opacity', '1');
 });
 
-test("with motion allowed the hero mark's spark pixels flicker", async ({ page }) => {
+test("with motion allowed the closing mark's spark pixels flicker", async ({ page }) => {
   await page.goto('/');
   const sparks = await page.evaluate(
     () => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'spark').length,
@@ -121,132 +192,29 @@ for (const width of [320, 390, 768, 1050, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: testInfo.outputPath(`landing-${width}.png`), fullPage: true });
   });
-}
 
-test.describe('feature tiles', () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test('the eight tiles reveal as they scroll into view', async ({ page }) => {
+  test(`at ${width}px nothing scrolls sideways and nothing leaves the screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const features = page.locator('#features');
-    await expect(page.locator('#features-title')).toHaveText('Everything the loop needs.');
-    const tiles = features.locator('.landing-grid > article');
-    await expect(tiles.locator('> h3')).toHaveText([
-      'The forge CLI',
-      'Bulk changes',
-      'Your workflow, step by step',
-      'Needs attention, earned',
-      'Never lose work',
-      'Many groups, parallel worktrees',
-      'Git, built in',
-      'Command palette',
-    ]);
-    await expect(tiles.first()).toHaveCSS('opacity', '0');
-    for (const tile of await tiles.all()) {
-      await tile.scrollIntoViewIfNeeded();
-      await expect(tile).toHaveCSS('opacity', '1');
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 700) {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    // Measured at rest: a mock on its way in is tilted, and clipped at the screen's edge.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const parts = page.locator(
+      '.landing-nav > *, .landing-nav nav > a, h1, h2, .landing-install > *, .film-steps button, .landing-mock > *',
+    );
+    for (const part of await parts.all()) {
+      if (!(await part.isVisible())) continue;
+      const box = (await part.boundingBox())!;
+      const name = (await part.textContent())!.slice(0, 40);
+      expect(box.x, name).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, name).toBeLessThanOrEqual(width);
+      expect(await part.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 || !el.clientWidth), name).toBe(true);
     }
   });
-
-  test('the terminal types its command once in view, then shows the JSON envelope', async ({ page }) => {
-    await page.goto('/');
-    const terminal = page.locator('#features .term');
-    await expect(terminal).not.toContainText('forge ticket get ATL-41');
-    await terminal.scrollIntoViewIfNeeded();
-    await expect(terminal).toContainText('$ forge ticket get ATL-41');
-    await expect(terminal).toContainText('"ok": true');
-  });
-
-  test('under reduced motion the tiles and terminal show their final state with nothing running', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await expect(page.locator('#features article').first()).toHaveCSS('opacity', '1');
-    await expect(page.locator('#features .term')).toContainText('"ok": true');
-    await page.locator('#features .command-palette').scrollIntoViewIfNeeded();
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  });
-
-  for (const width of [1440, 1050, 960]) {
-    test(`at ${width}px tiles in a row share top and height; workflow and palette span the grid`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
-      const grid = (await page.locator('#features .landing-grid').boundingBox())!;
-      const boxes = await page
-        .locator('#features .landing-grid > article')
-        .evaluateAll((tiles) => tiles.map((tile) => tile.getBoundingClientRect().toJSON() as DOMRect));
-      for (const [a, b] of [
-        [0, 1],
-        [3, 4],
-        [5, 6],
-      ]) {
-        expect(Math.round(boxes[a].top), `tiles ${a} and ${b} top`).toBe(Math.round(boxes[b].top));
-        expect(Math.round(boxes[a].height), `tiles ${a} and ${b} height`).toBe(Math.round(boxes[b].height));
-      }
-      for (const full of [2, 7]) expect(Math.round(boxes[full].width), `tile ${full}`).toBe(Math.round(grid.width));
-      // The workflow tile's copy must not shrink to a thin strip beside the 640px drawing.
-      const copy = (await page.locator('#features .split > p').first().boundingBox())!;
-      expect(copy.width, 'workflow copy width').toBeGreaterThanOrEqual(280);
-    });
-  }
-
-  test('the workflow tile draws the Combined band with readable, separate route labels', async ({ page }) => {
-    await page.goto('/');
-    const tile = page.locator('#features .split');
-    await tile.scrollIntoViewIfNeeded();
-    for (const name of ['Verify', 'Review', 'Ponytail', 'Fix', 'Repair', 'Combined done'])
-      await expect(tile.locator('.spine-crop').getByText(name, { exact: true }).first()).toBeVisible();
-    // The spine's own route labels: no two boxes may intersect (they stacked at shared curve midpoints before FG-313).
-    const labels = await tile.locator('.spine-crop .spine-label').evaluateAll((nodes) =>
-      nodes
-        .map((node) => node.getBoundingClientRect())
-        .filter((box) => box.width > 0)
-        .map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
-    );
-    expect(labels.length).toBeGreaterThan(2);
-    for (const [i, a] of labels.entries())
-      for (const b of labels.slice(i + 1))
-        expect(
-          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
-          `labels ${JSON.stringify(a)} and ${JSON.stringify(b)} overlap`,
-        ).toBe(false);
-    const crop = tile.locator('.spine-crop');
-    expect(await crop.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(
-      true,
-    );
-  });
-
-  test('the bulk changes tile shows 3 selected, its actions and three of four rows checked', async ({ page }) => {
-    await page.goto('/');
-    const bulk = page.locator('#features .landing-bulk');
-    await expect(bulk).toContainText('3 selected');
-    for (const action of ['Move to', 'Labels', 'Trash']) await expect(bulk.getByText(action)).toBeVisible();
-    await expect(bulk.locator('input[type="checkbox"]')).toHaveCount(4);
-    await expect(bulk.locator('input[type="checkbox"]:checked')).toHaveCount(3);
-  });
-
-  test('the palette tile shows its five sections', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#features .command-section h3')).toHaveText([
-      /^Projects/,
-      /^Modules/,
-      /^Tickets/,
-      /^Actions/,
-      /^Work groups/,
-    ]);
-  });
-
-  test('the nav "Features" link reaches the section', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Features' }).click();
-    await expect(page).toHaveURL(/#features$/);
-    await expect(page.locator('#features-title')).toBeInViewport();
-  });
-
-  test('tile padding comes from the landing token', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#features article').first()).toHaveCSS('padding-top', '32px');
-  });
-});
+}

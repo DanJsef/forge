@@ -292,10 +292,10 @@ fn native_preflight_resolves_native_inheritance_and_exact_explicit_choices_for_e
         [
             "Ticket · Implement",
             "Combined · Verify",
+            "Combined · Repair",
             "Combined · Review",
             "Combined · Ponytail",
             "Combined · Fix",
-            "Combined · Repair",
             "Integration · Merger"
         ]
     );
@@ -482,8 +482,8 @@ fn mixed_runtime_preparation_checks_claude_code_in_the_checkout() {
     let saved = store.project_execution_settings("NP").unwrap();
     let mut workflow = saved.workflow.clone();
     workflow.ticket[0].runtime = ClaudeCode;
-    workflow.combined[2].runtime = ClaudeCode;
-    workflow.combined[2].model = Some("sonnet".into());
+    workflow.combined[3].runtime = ClaudeCode;
+    workflow.combined[3].model = Some("sonnet".into());
     store
         .update_project_execution_settings(forge_core::UpdateProjectExecutionSettings {
             project_prefix: "NP".into(),

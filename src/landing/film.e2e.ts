@@ -1,57 +1,162 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { unknownInertClasses } from './classGuard';
-import { captions, film, scrollToStep } from './filmHelpers';
-
-const shownCaption = (page: Page) => film(page).locator('.film-captions li[aria-current="step"] h2');
+import { captions, expectStep, film, finishStep, stepButton, stepClocks, steps } from './filmHelpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test('scrolling forward shows the five captions in order and scrolling back reverses them', async ({ page }) => {
+test('the film plays its five steps by itself, 6 seconds each, and returns from Land to Write', async ({ page }) => {
   await page.goto('/');
-  const bar = film(page).locator('.film-steps li');
-  for (const [step, caption] of captions.entries()) {
-    await scrollToStep(page, step);
-    await expect(shownCaption(page)).toHaveText(caption);
-    await expect(shownCaption(page)).toBeVisible();
-    await expect(bar.nth(step)).toHaveAttribute('aria-current', 'step');
-    await expect(film(page).locator('.film-steps li[aria-current]')).toHaveCount(1);
+  for (const step of captions.keys()) {
+    await expectStep(page, step);
+    expect(await stepClocks(page)).toEqual([{ state: 'running', duration: 6000 }]);
+    await finishStep(page);
   }
-  for (let step = captions.length - 1; step >= 0; step--) {
-    await scrollToStep(page, step);
-    await expect(shownCaption(page)).toHaveText(captions[step]);
-  }
+  await expectStep(page, 0);
 });
 
-for (const [width, height] of [
-  [1366, 650],
-  [1280, 720],
-]) {
-  test(`at ${width}x${height} the shown caption and the step bar sit inside the stage on every step`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
+test('clicking a step shows it at once and the film carries on from there', async ({ page }) => {
+  await page.goto('/');
+  await stepButton(page, 'Ask').click();
+  await expectStep(page, 3);
+  await finishStep(page);
+  await expectStep(page, 4);
+});
+
+test('Pause holds the step until Play', async ({ page }) => {
+  await page.goto('/');
+  await stepButton(page, 'Queue').click();
+  await stepButton(page, 'Pause').click();
+  await expect(stepButton(page, 'Pause')).toHaveCount(0);
+  const [clock] = await stepClocks(page);
+  expect(clock.state).toBe('paused');
+  // A step clicked while paused is held too.
+  await stepButton(page, 'Work').click();
+  await expectStep(page, 2);
+  expect((await stepClocks(page)).map(({ state }) => state)).toEqual(['paused']);
+  await stepButton(page, 'Play').click();
+  expect((await stepClocks(page)).map(({ state }) => state)).toEqual(['running']);
+  await finishStep(page);
+  await expectStep(page, 3);
+});
+
+for (const width of [320, 390, 768, 900, 1050, 1440]) {
+  test(`at ${width}px the hero keeps its height on every step and its one window fits`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const stage = film(page).locator('.film-stage');
-    for (const [step, caption] of captions.entries()) {
-      await scrollToStep(page, step);
-      await expect(shownCaption(page)).toHaveText(caption);
-      const box = (await stage.boundingBox())!;
-      for (const part of [
-        film(page).locator('.film-captions li[aria-current="step"]'),
-        film(page).locator('.film-steps'),
-      ]) {
-        const inner = (await part.boundingBox())!;
-        expect(inner.y, `step ${step} top`).toBeGreaterThanOrEqual(box.y);
-        expect(inner.y + inner.height, `step ${step} bottom`).toBeLessThanOrEqual(box.y + box.height);
-      }
+    const heights = new Set<number>();
+    for (const [index, name] of steps.entries()) {
+      await stepButton(page, name).click();
+      await expectStep(page, index);
+      heights.add((await page.locator('.landing-hero').boundingBox())!.height);
+      await expect(film(page).locator('.pw')).toHaveCount(1);
+      const frame = (await film(page).locator('.pw').boundingBox())!;
+      const screen = (await film(page).locator('.pw-screen').boundingBox())!;
+      expect(frame.x).toBeGreaterThanOrEqual(0);
+      expect(frame.x + frame.width).toBeLessThanOrEqual(width);
+      // Unclipped: the whole desktop screen lies inside the frame.
+      expect(screen.x + screen.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+      await page.locator('.landing-hero').screenshot({ path: testInfo.outputPath(`film-${width}-${name}.png`) });
     }
+    expect(heights.size).toBe(1);
+  });
+
+  test(`at ${width}px the window keeps the desktop layout of each screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const box = async (selector: string) => (await film(page).locator(selector).first().boundingBox())!;
+    await expect(film(page).locator('.project-rail')).toHaveCSS('border-right-style', 'solid');
+    // The sort control stays at the right edge, apart from the filters.
+    const filter = await box('.ticket-query > select');
+    const sort = await box('.query-sort');
+    expect(sort.x - filter.x - filter.width).toBeGreaterThan(filter.width);
+    await stepButton(page, 'Queue').click();
+    const cards = await box('.work-groups-section');
+    const queue = await box('.queue-panel');
+    expect(queue.x).toBeGreaterThanOrEqual(cards.x + cards.width);
+    expect(
+      Math.abs(queue.y - (await box('.workspace-topbar')).y - (await box('.workspace-topbar')).height),
+    ).toBeLessThan(2);
+    await stepButton(page, 'Work').click();
+    const runs = await box('.workbench-runs');
+    const run = await box('.assignment-inspector');
+    expect(run.x).toBeGreaterThanOrEqual(runs.x + runs.width - 1);
   });
 }
 
-test('the shown caption, not a hidden one stacked over it, takes the pointer', async ({ page }) => {
+test('the window shows the ticket list, the queue, a running group, a question and a finished group', async ({
+  page,
+}) => {
   await page.goto('/');
-  await scrollToStep(page, 0);
-  const box = (await shownCaption(page).boundingBox())!;
+  const shown = film(page).locator('.pw');
+  await expect(film(page).locator('.film-window')).toHaveCSS('transform', 'none');
+  await expect(shown.locator('.ticket-workspace')).toContainText('Offline ticket drafts');
+  await stepButton(page, 'Queue').click();
+  await expect(shown.locator('.group-card')).toHaveCount(2);
+  await expect(shown.locator('.queue-meter-count')).toHaveText('2 of 2 working');
+  await expect(shown.locator('.queue-entry')).toHaveCount(3);
+  await stepButton(page, 'Work').click();
+  await expect(shown.locator('.workspace-topbar .chip')).toHaveText('Running');
+  await expect(shown.locator('.tool-fold')).not.toHaveCount(0);
+  await expect(shown.locator('.tool-diff')).toBeVisible();
+  await stepButton(page, 'Ask').click();
+  await expect(shown.locator('.workspace-topbar .chip')).toHaveText('Needs attention');
+  await expect(shown.locator('.answer-box')).toContainText('Needs your answer');
+  // The rail counts the group needing attention on the project and on Work groups.
+  await expect(shown.locator('.pw-rail .count-badge')).toHaveText(['1', '1']);
+  await stepButton(page, 'Land').click();
+  await expect(shown.locator('.workspace-topbar .chip')).toHaveText('Completed');
+  await expect(shown.locator('.chat-report')).toContainText('Ship');
+  await expect(shown.locator('.pw-rail .count-badge')).toHaveCount(0);
+});
+
+test('the ticket list matches the app: its stages in order, their totals and what is ready', async ({ page }) => {
+  await page.goto('/');
+  const shown = film(page).locator('.pw');
+  await expect(shown.locator('.stage-heading h3')).toHaveText(['Backlog', 'To-do', 'In-progress', 'Done', 'Canceled']);
+  await expect(shown.locator('.stage-count')).toHaveText(['0', '5', '1', '14', '0']);
+  await expect(shown.locator('.workspace-topbar p')).toHaveText('20 tickets · Grouped by stage · 5 ready');
+  // The rail counts unfinished tickets.
+  await expect(shown.locator('.project-link small').first()).toHaveText('6');
+  // Every To-do ticket is unblocked, so each is Ready.
+  await expect(shown.locator('.stage-group').nth(1).locator('.ticket-row .chip')).toHaveText(Array(5).fill('Ready'));
+  await expect(shown.locator('.stage-group:has(.stage-chevron.collapsed) h3')).toHaveText(['Done', 'Canceled']);
+  await expect(shown.locator('.ticket-query select')).toHaveCount(2);
+  await expect(shown.locator('.stage-group-controls > button:not(.stage-heading)')).toHaveCount(5);
+});
+
+test('the integrated count never drops from Queue to Land', async ({ page }) => {
+  await page.goto('/');
+  const counts: string[] = [];
+  for (const name of ['Queue', 'Work', 'Ask', 'Land']) {
+    await stepButton(page, name).click();
+    const progress = film(page).locator('.group-card-progress, .run-list-progress').first();
+    counts.push((await progress.textContent())!.match(/\d of 3 integrated/)![0]);
+  }
+  expect(counts).toEqual(['0 of 3 integrated', '0 of 3 integrated', '1 of 3 integrated', '3 of 3 integrated']);
+});
+
+test('every film button uses the shared quiet action', async ({ page }) => {
+  await page.goto('/');
+  await expect(film(page).locator('.film-steps button')).toHaveCount(6);
+  await expect(film(page).locator('.film-steps button.quiet-action')).toHaveCount(6);
+});
+
+test('the captions are one ordered list, only the current one shows, and the window is hidden and inert', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const list = film(page).getByRole('list').first();
+  await expect(list.locator('h2')).toHaveText(captions);
+  await expect(list.getByRole('listitem')).toHaveCount(5);
+  expect(await list.evaluate((element) => element.tagName)).toBe('OL');
+  await stepButton(page, 'Queue').click();
+  for (const step of captions.keys())
+    await expect(list.locator('li').nth(step)).toHaveCSS('opacity', step === 1 ? '1' : '0');
+  await expect(film(page).locator('.film-window > [inert][aria-hidden="true"]')).toHaveCount(1);
+  // A hidden caption stacked over the shown one lets the pointer through.
+  const box = (await list.locator('li').nth(1).locator('h2').boundingBox())!;
   const hit = await page.evaluate(
     ([x, y]) => document.elementFromPoint(x, y)?.closest('li')?.getAttribute('aria-current'),
     [box.x + box.width / 2, box.y + box.height / 2],
@@ -59,187 +164,34 @@ test('the shown caption, not a hidden one stacked over it, takes the pointer', a
   expect(hit).toBe('step');
 });
 
-test('the window tilts up to flat and its frames change with the story', async ({ page }) => {
+test('the class-name guard passes on every step of the film and every mock', async ({ page }) => {
   await page.goto('/');
-  const productWindow = film(page).locator('.film-window');
-  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>('.landing-film')!.offsetTop - 300));
-  await page.waitForTimeout(100);
-  const tilted = (await productWindow.boundingBox())!.height;
-  await scrollToStep(page, 0);
-  await expect(productWindow.locator('.project-page')).toBeVisible();
-  await scrollToStep(page, 2);
-  await page.waitForTimeout(100);
-  expect((await productWindow.boundingBox())!.height).toBeGreaterThan(tilted * 1.1);
-  await expect(productWindow.locator('.scope-attention')).toContainText('ATL-45 · Implement needs attention:');
-  await expect(productWindow.getByText('Needs attention').first()).toBeVisible();
-  // The rail counts the group needing attention on the project and on Work groups.
-  await expect(productWindow.locator('.pw-rail .count-badge')).toHaveText(['1', '1']);
-  await scrollToStep(page, 4);
-  await expect(productWindow.locator('.scope-section small')).toHaveText([
-    'ATL-41 · Verify · passed',
-    'ATL-41 · Review · approved',
-    'ATL-41 · Ponytail · ship',
-  ]);
-  await expect(productWindow.locator('.workspace-topbar .chip')).toHaveText('Completed');
-  await expect(productWindow.locator('.assignment-reports')).toContainText('Outcome: ship');
-  await expect(productWindow.locator('.pw-rail .count-badge')).toHaveCount(0);
-});
-
-test("the conversation's messages share one left edge inside the pane on every workbench frame", async ({ page }) => {
-  await page.goto('/');
-  for (const step of [1, 2, 3, 4]) {
-    await scrollToStep(page, step);
-    await expect(shownCaption(page)).toHaveText(captions[step]);
-    const pane = film(page).locator('.film-window .pw-conversation');
-    const left = (await pane.boundingBox())!.x;
-    const edges = await pane
-      .locator('.conversation-message')
-      .evaluateAll((messages) => messages.map((message) => Math.round(message.getBoundingClientRect().x)));
-    expect(new Set(edges).size, `step ${step}`).toBe(1);
-    expect(edges[0] - left, `step ${step}`).toBeLessThan(40);
-  }
-});
-
-test('all five captions are an ordered list, only the active one shows, and the window is inert', async ({ page }) => {
-  await page.goto('/');
-  const list = film(page).getByRole('list').first();
-  await expect(list.getByRole('listitem')).toHaveText(
-    captions.map((caption) => new RegExp(`^${caption.replace(/\./g, '\\.')}`)),
-  );
-  expect(await list.evaluate((element) => element.tagName)).toBe('OL');
-  await expect(page.locator('[aria-live]')).toHaveCount(0);
-  await scrollToStep(page, 1);
-  for (const [step] of captions.entries())
-    await expect(list.locator('li').nth(step)).toHaveCSS('opacity', step === 1 ? '1' : '0');
-  await expect(film(page).locator('.film-window > [inert]')).toHaveCount(1);
-});
-
-test('the class-name guard passes on every frame of the window', async ({ page }) => {
-  await page.goto('/');
-  for (const step of captions.keys()) {
-    await scrollToStep(page, step);
-    await expect(shownCaption(page)).toHaveText(captions[step]);
+  for (const [index, name] of steps.entries()) {
+    await stepButton(page, name).click();
+    await expectStep(page, index);
     expect(await unknownInertClasses(page)).toEqual([]);
   }
 });
 
-test('the story uses the glossary terms', async ({ page }) => {
+test('the page uses the glossary terms', async ({ page }) => {
   await page.goto('/');
-  const text = await page.locator('.landing-film').textContent();
-  for (const term of [
-    'ticket',
-    'subticket',
-    'work group',
-    'Needs attention',
-    'operator request',
-    'steering message',
-    'combined',
-  ])
-    expect(text!.toLowerCase()).toContain(term.toLowerCase());
+  let text = '';
+  for (const name of steps) {
+    await stepButton(page, name).click();
+    text += (await film(page).textContent())!.toLowerCase();
+  }
+  for (const term of ['ticket', 'subticket', 'work group', 'needs attention', 'queue', 'combined'])
+    expect(text).toContain(term);
   expect((await page.locator('body').textContent())!.toLowerCase()).not.toContain('final review');
 });
 
-test("the statement's words light up after scrolling past, keep 3:1 contrast unlit, and read in full", async ({
-  page,
-}) => {
+test('under reduced motion the film waits on Write for a click and offers no Pause', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const statement = page.locator('.landing-statement p');
-  await expect(statement).toHaveText(
-    'Forge runs your own Claude Code and Pi, with your CLAUDE.md, skills and hooks. It never touches their credentials. Your tickets stay in one SQLite file on your Mac.',
-  );
-  const contrast = await statement.evaluate((p) => {
-    const rgb = (value: string) =>
-      value
-        .match(/[\d.]+/g)!
-        .slice(0, 3)
-        .map(Number);
-    const luminance = (channels: number[]) => {
-      const [r, g, b] = channels.map((c) => {
-        const s = c / 255;
-        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const word = p.querySelector('span:last-child')!;
-    const alpha = Number(getComputedStyle(word).opacity);
-    const text = rgb(getComputedStyle(p).color);
-    const ground = rgb(getComputedStyle(document.documentElement).backgroundColor);
-    const blended = text.map((c, i) => c * alpha + ground[i] * (1 - alpha));
-    const [light, dark] = [luminance(blended), luminance(ground)].sort((a, b) => b - a);
-    return (light + 0.05) / (dark + 0.05);
-  });
-  expect(contrast).toBeGreaterThanOrEqual(3);
-  await page.evaluate(() => {
-    const section = document.querySelector<HTMLElement>('.landing-statement')!;
-    window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + section.offsetHeight);
-  });
-  await expect(statement.locator('span').last()).toHaveCSS('opacity', '1');
-});
-
-test('only the pinned window sets will-change, and blur runs only on the hero intro and caption swaps', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const willChange = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('*'))
-      .filter((element) => getComputedStyle(element).willChange !== 'auto')
-      .map((element) => element.className),
-  );
-  expect(willChange).toEqual(['film-window']);
-  const blur = await page.evaluate(() => {
-    const rules: CSSRule[] = [];
-    const collect = (list: CSSRuleList) => {
-      for (const rule of Array.from(list)) {
-        rules.push(rule);
-        if ('cssRules' in rule && !(rule instanceof CSSKeyframesRule)) collect((rule as CSSGroupingRule).cssRules);
-      }
-    };
-    for (const sheet of Array.from(document.styleSheets)) collect(sheet.cssRules);
-    const names = rules
-      .filter((rule): rule is CSSKeyframesRule => rule instanceof CSSKeyframesRule && rule.cssText.includes('blur'))
-      .map((rule) => rule.name);
-    const users = rules
-      .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
-      .filter((rule) =>
-        names.some((name) => new RegExp(`\\b${name}\\b`).test(rule.style.animation || rule.style.animationName)),
-      )
-      .map((rule) => rule.selectorText);
-    return { names: names.sort(), users: users.sort() };
-  });
-  expect(blur.names).toEqual(['rise', 'swap']);
-  for (const selector of blur.users)
-    expect(selector).toMatch(/landing-hero|landing-lede|landing-actions|film-captions/);
-});
-
-test('on scroll the film and statement only transition transform and opacity', async ({ page }) => {
-  await page.goto('/');
-  const properties = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('.landing-film *, .landing-statement *')).flatMap((element) => {
-      const style = getComputedStyle(element);
-      const durations = style.transitionDuration.split(', ');
-      return style.transitionProperty
-        .split(', ')
-        .filter((_, index) => parseFloat(durations[index] ?? durations[0]) > 0);
-    }),
-  );
-  for (const property of properties) expect(['opacity', 'transform']).toContain(property);
-});
-
-test.describe('under reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
-  test('the film stays pinned, frames swap instantly, the window is flat and the statement fully lit', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    const stage = page.locator('.film-stage');
-    for (const step of [0, 2, 4]) {
-      await scrollToStep(page, step);
-      await expect(shownCaption(page)).toHaveText(captions[step]);
-      expect(Math.round((await stage.boundingBox())!.y)).toBe(52);
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-    }
-    await expect(page.locator('.film-window')).toHaveCSS('transform', 'none');
-    await expect(page.locator('.film-window')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.landing-statement span').first()).toHaveCSS('opacity', '1');
-  });
+  await expectStep(page, 0);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(film(page).getByRole('button', { name: 'Pause' })).toHaveCount(0);
+  await stepButton(page, 'Land').click();
+  await expectStep(page, 4);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

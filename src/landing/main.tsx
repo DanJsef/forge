@@ -4,7 +4,7 @@ import '../design/components.css';
 import '../styles.css';
 import '../WorkGroups.css';
 import '../git/GitBrowser.css';
-// Styles the workflow spine; before landing.css, whose .pw-conversation flex rule must win over its .inspector-content grid.
+// Styles the workflow spine; before landing.css, which overrides it.
 import '../ExecutionSettings.css';
 import './landing.css';
 import { StrictMode } from 'react';
