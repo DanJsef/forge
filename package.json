@@ -23,6 +23,8 @@
     "generate:contracts": "cargo run -p forge-core --example export_types && cargo run -p forge-desktop --example export_orchestration_types",
     "generate:notices": "node scripts/generate-notices.mjs",
     "release:macos": "scripts/build-release.sh",
+    "publish:release": "scripts/publish-release.py",
+    "test:publish-release": "scripts/test-publish-release.py",
     "build:developer": "scripts/build-developer.sh",
     "test:release-signing": "scripts/test-release-signing.sh",
     "tauri": "tauri",

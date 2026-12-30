@@ -10,6 +10,12 @@ source "$ROOT/scripts/release-runtime.sh"
 # shellcheck disable=SC1091
 source "$ROOT/scripts/release-signing.sh"
 
+# macOS's bash 3.2 does not stop on a failed `[[ ... ]]`, so each one has to say so itself.
+refuse() {
+  printf 'release verification failed: %s\n' "$(sed -n "$1p" "$ROOT/scripts/verify-release.sh")" >&2
+  exit 1
+}
+
 APP=$1
 DMG=$2
 CLI="$APP/Contents/MacOS/forge"
@@ -18,15 +24,15 @@ PLIST="$APP/Contents/Info.plist"
 EXPECTED_RELEASE=$(awk -F'"' '/^version = / { print $2; exit }' "$ROOT/Cargo.toml")
 
 [[ "$(uname -s)" == Darwin ]] || { echo 'release verification requires macOS' >&2; exit 1; }
-[[ -d "$APP" && -f "$DMG" && -x "$CLI" && -x "$DESKTOP" ]]
-[[ "$(plutil -extract CFBundleName raw "$PLIST")" == Forge ]]
-[[ "$(plutil -extract CFBundleDisplayName raw "$PLIST")" == Forge ]]
-[[ "$(plutil -extract CFBundleIdentifier raw "$PLIST")" == dev.danieljosef.forge ]]
-[[ "$(plutil -extract CFBundleShortVersionString raw "$PLIST")" == "$EXPECTED_RELEASE" ]]
-[[ "$(plutil -extract CFBundleVersion raw "$PLIST")" == "$BUILD_ID" ]]
-[[ "$(plutil -extract LSMinimumSystemVersion raw "$PLIST")" == "$MINIMUM_MACOS_VERSION" ]]
-[[ "$(lipo -archs "$CLI")" == arm64 ]]
-[[ "$(lipo -archs "$DESKTOP")" == arm64 ]]
+[[ -d "$APP" && -f "$DMG" && -x "$CLI" && -x "$DESKTOP" ]] || refuse "$LINENO"
+[[ "$(plutil -extract CFBundleName raw "$PLIST")" == Forge ]] || refuse "$LINENO"
+[[ "$(plutil -extract CFBundleDisplayName raw "$PLIST")" == Forge ]] || refuse "$LINENO"
+[[ "$(plutil -extract CFBundleIdentifier raw "$PLIST")" == dev.danieljosef.forge ]] || refuse "$LINENO"
+[[ "$(plutil -extract CFBundleShortVersionString raw "$PLIST")" == "$EXPECTED_RELEASE" ]] || refuse "$LINENO"
+[[ "$(plutil -extract CFBundleVersion raw "$PLIST")" == "$BUILD_ID" ]] || refuse "$LINENO"
+[[ "$(plutil -extract LSMinimumSystemVersion raw "$PLIST")" == "$MINIMUM_MACOS_VERSION" ]] || refuse "$LINENO"
+[[ "$(lipo -archs "$CLI")" == arm64 ]] || refuse "$LINENO"
+[[ "$(lipo -archs "$DESKTOP")" == arm64 ]] || refuse "$LINENO"
 if pgrep -f -x -- "$DESKTOP" >/dev/null; then
   echo 'refusing to verify while this packaged desktop is already running' >&2
   exit 1
@@ -53,7 +59,7 @@ cleanup() {
 trap cleanup EXIT HUP INT TERM
 
 hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT_DIR" "$DMG" >/dev/null
-[[ -x "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" ]]
+[[ -x "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" ]] || refuse "$LINENO"
 forge_verify_signer "$MOUNT_DIR/Forge.app/Contents/MacOS/forge"
 forge_verify_signer "$MOUNT_DIR/Forge.app"
 cmp "$ROOT/LICENSE" "$MOUNT_DIR/Forge.app/Contents/Resources/LICENSE"
@@ -63,8 +69,8 @@ hdiutil detach "$MOUNT_DIR" >/dev/null
 
 VERSION=$(FORGE_ENV=test FORGE_DATA_DIR="$EMPTY_DIR" "$CLI" version)
 SCHEMA=$(FORGE_ENV=test FORGE_DATA_DIR="$EMPTY_DIR" "$CLI" schema)
-[[ ! -e "$EMPTY_DIR/forge.sqlite3" ]]
-[[ "$MOUNTED_VERSION" == "$VERSION" ]]
+[[ ! -e "$EMPTY_DIR/forge.sqlite3" ]] || refuse "$LINENO"
+[[ "$MOUNTED_VERSION" == "$VERSION" ]] || refuse "$LINENO"
 grep -Fq "\"release\":\"$EXPECTED_RELEASE\"" <<<"$VERSION"
 grep -Fq "\"build\":\"$BUILD_ID\"" <<<"$VERSION"
 grep -Fq '"kind":"release"' <<<"$VERSION"
@@ -102,8 +108,8 @@ if [[ ! -f "$SUPPORT/dev.danieljosef.forge/forge.sqlite3" ]]; then
 fi
 PROJECTS=$(fresh_release "$CLI" project list)
 grep -Fq '"data":[]' <<<"$PROJECTS"
-[[ "$(find "$SUPPORT/Forge" -mindepth 1)" == "$SUPPORT/Forge/forge.sqlite3" ]]
-[[ "$(cat "$SUPPORT/Forge/forge.sqlite3")" == 'developer data' ]]
+[[ "$(find "$SUPPORT/Forge" -mindepth 1)" == "$SUPPORT/Forge/forge.sqlite3" ]] || refuse "$LINENO"
+[[ "$(cat "$SUPPORT/Forge/forge.sqlite3")" == 'developer data' ]] || refuse "$LINENO"
 printf 'Release data folder: %s\n' "$SUPPORT/dev.danieljosef.forge"
 
 # Seed through the shared core's public API. Every packaged runtime command below
