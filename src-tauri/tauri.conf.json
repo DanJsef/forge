@@ -27,7 +27,6 @@
       "signingIdentity": "-",
       "files": {
         "MacOS/forge": "../target/aarch64-apple-darwin/release/forge",
-        "Resources/setup-forge-cli": "../scripts/setup-forge-cli",
         "Resources/LICENSE": "../LICENSE",
         "Resources/third-party-notices.txt": "../target/third-party-notices.txt",
         "Resources/INSTALL.md": "../docs/installation.md",
