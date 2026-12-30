@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run build && npm run generate:notices",
     "frontendDist": "../dist"
   },
   "app": {
@@ -28,6 +28,8 @@
       "files": {
         "MacOS/forge": "../target/aarch64-apple-darwin/release/forge",
         "Resources/setup-forge-cli": "../scripts/setup-forge-cli",
+        "Resources/LICENSE": "../LICENSE",
+        "Resources/third-party-notices.txt": "../target/third-party-notices.txt",
         "Resources/INSTALL.md": "../docs/installation.md",
         "Resources/default-capability.json": "capabilities/default.json"
       }
