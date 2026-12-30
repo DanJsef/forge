@@ -68,7 +68,21 @@ fn a_command_step_runs_in_the_ticket_worktree_with_forge_ticket_and_the_agents_p
         std::fs::canonicalize(worktree(&briefing)).unwrap(),
         "the command runs from the ticket's worktree root"
     );
-    assert_eq!(lines[2], f.runtime.desktop_path.to_str().unwrap());
+    let cli = f.runtime.agent_cli.path.parent().unwrap().to_str().unwrap();
+    assert!(
+        lines[2].starts_with(&format!("{cli}:")),
+        "the app's own CLI comes first: {}",
+        lines[2]
+    );
+    assert_eq!(
+        lines[2],
+        f.runtime
+            .agent_cli
+            .search_path(&f.runtime.desktop_path)
+            .unwrap()
+            .to_str()
+            .unwrap()
+    );
     released(&implementer);
     let done = f.until(|s| s.status == GroupStatus::Completed);
     let setup = done.assignments.iter().find(|a| a.label == "Setup").unwrap();

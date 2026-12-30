@@ -28,6 +28,7 @@ static NEXT: AtomicU64 = AtomicU64::new(1);
 pub(super) struct InstalledPi {
     search: InstallationSearch,
     data_dir: Option<PathBuf>,
+    agent_cli: super::agent_cli::AgentCli,
     roots: Arc<Mutex<Roots>>,
     root_factory: Box<dyn Fn(Child) -> Box<dyn ManagedRoot> + Send + Sync>,
 }
@@ -36,6 +37,7 @@ impl Default for InstalledPi {
         Self {
             search: InstallationSearch::default(),
             data_dir: None,
+            agent_cli: Default::default(),
             roots: Arc::default(),
             root_factory: Box::new(|child| Box::new(child)),
         }
@@ -629,11 +631,15 @@ impl InstalledPi {
             group,
             session,
         } = options;
-        let runtime_path = std::env::join_paths(&tuple.path_entries).map_err(|_| ProbeError {
-            message: "The prepared native runtime PATH is invalid. Prepare again.".into(),
-            spawned: false,
-            startup_root: None,
-        })?;
+        // Added at launch: the frozen tuple outlives this app's location when a saved group resumes.
+        let runtime_path = std::env::join_paths(&tuple.path_entries)
+            .map_err(|_| "The prepared native runtime PATH is invalid. Prepare again.".to_owned())
+            .and_then(|path| self.agent_cli.search_path(&path))
+            .map_err(|message| ProbeError {
+                message,
+                spawned: false,
+                startup_root: None,
+            })?;
         let mut guard = Command::new(&tuple.runtime);
         guard.env("PATH", &runtime_path);
         guard
@@ -687,7 +693,10 @@ impl InstalledPi {
                 .env("PI_SKIP_VERSION_CHECK", "1")
                 .current_dir(Path::new(repository));
             if let Some(data_dir) = &self.data_dir {
-                command.env("FORGE_DATA_DIR", data_dir);
+                command
+                    .env("FORGE_DATA_DIR", data_dir)
+                    .env(super::agent_cli::SETUP_VARIABLE, self.agent_cli.write_setup(data_dir)?)
+                    .env(super::agent_cli::CLI_VARIABLE, &self.agent_cli.path);
             }
             if global_configuration {
                 command.arg("--no-approve");

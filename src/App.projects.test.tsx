@@ -45,6 +45,25 @@ test('sidebar counts use committed aggregates, survive filtering, and refresh on
   expect(screen.getByRole('option', { name: /Second project/ })).toBeVisible();
 });
 
+test('the rail names a release by its version, and a developer build also by its commit', async () => {
+  const { unmount } = render(<App api={api([atlas])} />);
+  expect(await screen.findByText('Forge 1.2.3')).toBeVisible();
+  unmount();
+
+  const developer = api([atlas]);
+  const identity = { release: '1.2.3', build: '1', kind: 'developer', commit: 'abc123def456' } as const;
+  vi.mocked(developer.releaseIdentity).mockResolvedValue({ ...identity, uncommitted_changes: true });
+  const dirty = render(<App api={developer} />);
+  const commit = await screen.findByRole('code');
+  expect(commit).toHaveTextContent(/^abc123def456$/);
+  expect(commit.parentElement).toHaveTextContent(/^Forge Dev 1\.2\.3 · abc123def456 · uncommitted changes$/);
+  dirty.unmount();
+
+  vi.mocked(developer.releaseIdentity).mockResolvedValue({ ...identity, uncommitted_changes: false });
+  render(<App api={developer} />);
+  expect((await screen.findByRole('code')).parentElement).toHaveTextContent(/^Forge Dev 1\.2\.3 · abc123def456$/);
+});
+
 test('keyboard shortcut help opens from the rail and Escape returns focus', async () => {
   render(<App api={api([atlas])} />);
   const trigger = await screen.findByRole('button', { name: 'Keyboard shortcuts' });

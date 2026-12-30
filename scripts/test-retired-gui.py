@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FG-96 removal/caller audit and retained install-seed regression checks."""
+"""FG-96 removal/caller audit and release-seed regression checks."""
 import json
 import os
 from pathlib import Path
@@ -52,9 +52,9 @@ class RetiredGuiTests(unittest.TestCase):
                 with self.subTest(path=name, token=token):
                     self.assertNotIn(token, text)
 
-    def test_install_project_seed_and_packaged_cli_recipe_use_real_storage(self):
-        # Exercise the install verifier's replacement for the removed UI seed.
-        with tempfile.TemporaryDirectory(prefix='forge-install-seed.') as directory:
+    def test_release_project_seed_and_packaged_cli_recipe_use_real_storage(self):
+        # Exercise the release checks' replacement for the removed UI seed.
+        with tempfile.TemporaryDirectory(prefix='forge-release-seed.') as directory:
             subprocess.run(['bash', '-c', 'source scripts/release-runtime.sh; forge_seed_release_smoke "$PWD" "$1"',
                             'seed-check', directory], cwd=ROOT, check=True)
             environment = dict(os.environ, FORGE_ENV='test', FORGE_DATA_DIR=directory)

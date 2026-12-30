@@ -146,6 +146,13 @@ export function createPreviewScenario(name: string) {
     },
     onRefresh: async () => () => {},
     onFileDrop: async () => () => {},
+    releaseIdentity: async () => ({
+      release: '1.0.0',
+      build: '1',
+      kind: 'developer',
+      commit: '0123456789ab',
+      uncommitted_changes: true,
+    }),
     nativeRuntimeSettings: unsupported('nativeRuntimeSettings'),
     selectNativeRuntime: unsupported('selectNativeRuntime'),
     claudeCodeSettings: unsupported('claudeCodeSettings'),

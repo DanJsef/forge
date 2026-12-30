@@ -185,6 +185,7 @@ export function configureWorkGroupScenario(name: string, api: ForgeApi, groupsAp
         runtime_version: 'fixture',
         path_entries: ['/preview/bin'],
       },
+      forge_cli: '/preview/Forge.app/Contents/MacOS/forge',
       claude_code: previewStepPreflights(settings.workflow).some(([, profile]) => profile.runtime === 'claude_code')
         ? {
             repository: request.git?.repository ?? '',

@@ -47,6 +47,7 @@ import {
   type ProjectMutation,
   type ProjectTicketCount,
   type RefreshEvent,
+  type ReleaseIdentity,
   type RenameLabel,
   type RenameProject,
   type RestoreProject,
@@ -126,6 +127,7 @@ export class UncertainOutcome extends Error {
 }
 
 export interface ForgeApi {
+  releaseIdentity(): Promise<ReleaseIdentity>;
   nativeRuntimeSettings(): Promise<import('./generated/orchestration').NativeRuntimeSettings>;
   selectNativeRuntime(selected: import('./generated/orchestration').NativeInstallation | null): Promise<void>;
   claudeCodeSettings(): Promise<import('./generated/orchestration').ClaudeCodeSettings>;
@@ -251,6 +253,7 @@ function invokeNativeRuntime<T>(command: string, args?: Record<string, unknown>)
 }
 
 export const forgeApi: ForgeApi = {
+  releaseIdentity: () => invoke<ReleaseIdentity>('release_identity'),
   nativeRuntimeSettings: () => invokeNativeRuntime('native_runtime_settings'),
   selectNativeRuntime: (selected) => invokeNativeRuntime('select_native_runtime', { selected }),
   claudeCodeSettings: () => invokeNativeRuntime('claude_code_settings'),

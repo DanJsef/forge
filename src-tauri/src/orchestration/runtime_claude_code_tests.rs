@@ -422,7 +422,10 @@ fn work_group_preflight_and_start_block_without_valid_forge_cli_and_pass_when_pr
 
     let mut f = Loop::new();
     let empty_bin = tempfile::tempdir().unwrap();
-    f.runtime.desktop_path = empty_bin.path().as_os_str().to_os_string();
+    // No `forge` is on the operator's PATH at any point: only the app's own counts.
+    let operator_bin = tempfile::tempdir().unwrap();
+    f.runtime.desktop_path = operator_bin.path().as_os_str().to_os_string();
+    f.runtime.agent_cli.path = empty_bin.path().join("forge");
 
     // 1. Missing `forge` -> prepare_launch records problem and start blocks.
     let prepared = f.runtime.prepare_launch(f.request.clone()).unwrap();
