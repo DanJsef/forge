@@ -54,7 +54,7 @@ The tracker and the agent orchestrator are one local tool that owns its data. Ti
 - Specimen of every component and state: `preview.html?scenario=style-guide` under `npm run dev:preview`. Other fixture scenarios live in `src/preview/`.
 - Stress workload guide: `docs/stress-workload.md`. Performance checks: `docs/testing/verification-policy.md`.
 - None of these exist, so do not fabricate them: testimonials, external users, pricing, notarized distribution.
-- A teaser site exists at `forge.danieljosef.dev` (`src/landing/`): noindex, with the call to action disabled. It is the only surface allowed the landing-surface exceptions in `docs/design/style-guide.md` (display type, brand glow, tile padding, window dots and terminal box). Deployment: `docs/landing-deployment.md`.
+- A landing page exists for `forge.danieljosef.dev` (`src/landing/`), noindex: a looping film of the app, what is new, a seven-chapter handbook, and the Homebrew install command as its call to action. It must not go live before the first Homebrew release (FG-345). It is the only surface allowed the landing-surface exceptions in `docs/design/style-guide.md` (display type, brand glow, window dots and terminal box). Deployment: `docs/landing-deployment.md`.
 
 ## Product Principles
 

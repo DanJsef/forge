@@ -1,8 +1,9 @@
-// Feature-tile mocks (prototype A1, prototype/landing@f2a1574). They reuse the real app's markup and class names
-// (CommandPalette, Git CommitGraph and GitPatchView, TicketWorkspace bulk rows, WorkGroupsOverview cards), so they look like Forge by construction.
-// Decorative: `inert` keeps them out of focus and the accessibility tree; the tile copy carries the meaning.
+// The handbook's smaller mocks, in the app's markup and class names (CommitGraph, GitPatchView, TicketWorkspace bulk
+// rows) or its real workflow spine. Decorative: the chapter holding them is `inert`, and its text carries the meaning.
 import { useEffect, useRef, useState } from 'react';
 import { Checkbox } from '../Checkbox';
+import { previewWorkflow } from '../preview/workflowFixture';
+import { WorkflowSpine } from '../WorkflowSpine';
 import { reducedMotion, useInView } from './motion';
 import { subtickets } from './story';
 
@@ -19,7 +20,7 @@ export function TerminalMock({ command, output }: { command: string; output: str
     return () => window.clearInterval(id);
   }, [seen, done, command]);
   return (
-    <div ref={ref} className="pane term" inert>
+    <div ref={ref} className="pane term">
       <header>
         <strong>zsh</strong>
         <span>~/code/atlas</span>
@@ -44,7 +45,7 @@ const commits = [
 // Commit graph rows (CommitGraph.tsx) over an inline patch (GitPatchView.tsx).
 export function GitMock() {
   return (
-    <div className="pw-git" inert>
+    <div className="pw-git">
       <section className="pane git-history dense">
         <header>
           <h3>Commit graph</h3>
@@ -108,13 +109,13 @@ export function GitMock() {
 
 const bulkRows = [
   ...subtickets.map((ticket) => ({ ...ticket, checked: true })),
-  { ref: 'ATL-50', title: 'Label colour migration', checked: false },
+  { ref: 'ATL-50', title: 'Export tickets to Markdown', checked: false },
 ];
 
 // The ticket list mid bulk change (TicketWorkspace.tsx): the breadcrumb bar's bulk actions over checked rows.
 export function BulkMock() {
   return (
-    <div className="landing-bulk" inert>
+    <div className="landing-bulk">
       <div className="landing-bulk-bar">
         <span className="bulk-count">3 selected</span>
         <button className="secondary-button">
@@ -146,143 +147,51 @@ export function BulkMock() {
   );
 }
 
-const [persist, guard, restore] = subtickets;
-const groupLines = [
-  { ...persist, where: 'Integrated', state: 'integrated', activity: '' },
-  { ...guard, where: 'Implement', state: 'running', activity: 'running npm test -- src/quit' },
-  { ...restore, where: 'Implement', state: 'running', activity: 'reading src/drafts/restore.ts' },
-];
+const workflow = previewWorkflow();
 
-// One card of the Work groups overview (WorkGroupsOverview.tsx): three tickets, then the combined workflow.
-export function GroupCardMock() {
+// The app's real workflow spine, cropped by CSS to the built-in workflow's Combined band.
+export function WorkflowGraph() {
   return (
-    <article className="card group-card" inert>
-      <header>
-        <span className="group-card-meta">
-          <code>ATL-41</code> · 24m · 3 agents
-        </span>
-        <span className="chip">Running</span>
-      </header>
-      <button className="group-card-title">Offline ticket drafts</button>
-      <span className="chip ref">feature/atl-41</span>
-      <div className="group-card-progress">
-        <div className="progress-track">
-          {groupLines.map((line) => (
-            <span key={line.ref} data-state={line.state} />
-          ))}
-        </div>
-        <span className="group-card-meta">1 of 3 integrated · Ticket workflow</span>
-      </div>
-      <ul className="group-card-lines">
-        {[...groupLines, { ref: '', title: 'Combined workflow', where: 'Waiting', state: 'waiting', activity: '' }].map(
-          (line) => (
-            <li key={line.title} className="group-card-line" data-state={line.state}>
-              <code>{line.ref}</code>
-              <span className="group-card-line-copy">
-                <span>{line.title}</span>
-                {line.activity && <small>{line.activity}</small>}
-              </span>
-              <span className="group-card-line-where">{line.where}</span>
-            </li>
-          ),
-        )}
-      </ul>
-    </article>
+    <div className="spine-crop workflow-form">
+      <WorkflowSpine idPrefix="handbook" workflow={workflow} selected={null} onSelect={() => {}} />
+    </div>
   );
 }
 
-// Each section lists a few rows under its full total, as a scrolled list would.
-const sections: [string, string, number, [string, string, boolean?][]][] = [
-  [
-    'Projects',
-    'command-projects',
-    3,
-    [
-      ['Beacon', 'BC'],
-      ['Compass', 'CP'],
-      ['Create project', ''],
-    ],
-  ],
-  [
-    'Modules',
-    'command-modules',
-    6,
-    [
-      ['Tickets', ''],
-      ['Work groups', ''],
-      ['Git', ''],
-    ],
-  ],
-  [
-    'Tickets',
-    'command-tickets',
-    9,
-    [
-      ['Offline ticket drafts', 'ATL-41', true],
-      ['Persist drafts', 'ATL-42'],
-      ['Guard quit', 'ATL-43'],
-      ['Restore on launch', 'ATL-45'],
-      ['Command palette ranking', 'ATL-47'],
-      ['Label colour migration', 'ATL-50'],
-    ],
-  ],
-  [
-    'Actions',
-    'command-actions',
-    5,
-    [
-      ['New ticket', 'N'],
-      ['New subticket', '⇧N'],
-      ['Search tickets', 'AT'],
-    ],
-  ],
-  [
-    'Work groups',
-    'command-work-groups',
-    3,
-    [
-      ['Offline ticket drafts', 'ATL-41 · Needs attention'],
-      ['Command palette ranking', 'ATL-47 · Running'],
-      ['Label colour migration', 'ATL-50 · Running'],
-    ],
-  ],
-];
-
-/** The sectioned command palette (CommandPalette.tsx, FG-286). */
-export function PaletteGrid() {
+export function WorkflowsMock() {
+  const workflows = [
+    ['Standard', 'Implement · Verify · Review · Ponytail', true],
+    ['Small fix', 'Implement · Verify', false],
+    ['Design spike', 'Prototype · Review', false],
+  ] as const;
   return (
-    <section className="dialog command-palette" inert>
-      <h2>Command palette</h2>
-      <input className="input" aria-label="Search" readOnly />
-      <div className="command-grid">
-        {sections.map(([title, className, total, rows]) => (
-          <section key={title} className={`command-section ${className}`}>
-            <h3 className="list-heading">
-              {title} <span className="list-heading-count">{total}</span>
-            </h3>
-            <div className="command-results" role="listbox">
-              {rows.map(([label, detail, current]) => {
-                const attention = detail.endsWith('Needs attention');
-                return (
-                  <button
-                    key={label}
-                    className="list-row"
-                    role="option"
-                    aria-selected={!!current}
-                    data-attention={attention || undefined}
-                  >
-                    <span>{label}</span>
-                    {detail && <small className={attention ? 'attention-label' : undefined}>{detail}</small>}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
-      <p className="command-hint">
-        <kbd>↑↓</kbd> Move <kbd>Tab</kbd> Next section <kbd>Enter</kbd> Open <kbd>Esc</kbd> Close
-      </p>
-    </section>
+    <ul className="landing-rows">
+      {workflows.map(([name, steps, isDefault]) => (
+        <li key={name} className="list-row">
+          <strong>{name}</strong>
+          <small>{steps}</small>
+          {isDefault && <span className="chip">Default</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function TargetsMock() {
+  const targets = [
+    ['Standards', 'Claude Code · Sonnet · medium', 'Approved', 'success'],
+    ['Spec', 'Pi · step default', 'Working', ''],
+    ['Security', 'Claude Code · Opus · high', 'Needs attention', 'warning'],
+  ] as const;
+  return (
+    <ul className="landing-rows">
+      {targets.map(([name, agent, state, tone]) => (
+        <li key={name} className="list-row">
+          <strong>Review · {name}</strong>
+          <small>{agent}</small>
+          <span className={`chip ${tone}`}>{state}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

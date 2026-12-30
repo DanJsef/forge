@@ -14,7 +14,7 @@ const output = assets.join('\n');
 for (const marker of ['preview-project', 'Reset preview', 'Unknown preview scenario:', '/src/preview/']) {
   assert(!output.includes(marker), `Preview marker shipped: ${marker}`);
 }
-for (const marker of ['/src/landing/', 'landing-hero', 'Agents carry it out.']) {
+for (const marker of ['/src/landing/', 'landing-hero', 'The project manager your coding agents work from.']) {
   assert(!output.includes(marker), `Landing marker shipped: ${marker}`);
 }
 for (const command of ['set_draft_state', 'acknowledge_quit_drafts', 'current_work_groups']) {
