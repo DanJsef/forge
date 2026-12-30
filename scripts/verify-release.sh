@@ -17,6 +17,9 @@ EXPECTED_RELEASE=$(awk -F'"' '/^version = / { print $2; exit }' "$ROOT/Cargo.tom
 
 [[ "$(uname -s)" == Darwin ]] || { echo 'release verification requires macOS' >&2; exit 1; }
 [[ -d "$APP" && -f "$DMG" && -x "$CLI" && -x "$DESKTOP" ]]
+[[ "$(plutil -extract CFBundleName raw "$PLIST")" == Forge ]]
+[[ "$(plutil -extract CFBundleDisplayName raw "$PLIST")" == Forge ]]
+[[ "$(plutil -extract CFBundleIdentifier raw "$PLIST")" == dev.danieljosef.forge ]]
 [[ "$(plutil -extract CFBundleShortVersionString raw "$PLIST")" == "$EXPECTED_RELEASE" ]]
 [[ "$(plutil -extract CFBundleVersion raw "$PLIST")" == "$BUILD_ID" ]]
 [[ "$(plutil -extract LSMinimumSystemVersion raw "$PLIST")" == "$MINIMUM_MACOS_VERSION" ]]
@@ -51,15 +54,15 @@ desktop_pid=
 mkdir -p "$SMOKE_HOME"
 cleanup() {
   forge_stop_packaged_desktop "$DESKTOP" "$desktop_pid"
-  if mount | grep -Fq " on $MOUNT_DIR "; then
-    hdiutil detach "$MOUNT_DIR" >/dev/null
-  fi
+  hdiutil detach "$MOUNT_DIR" >/dev/null 2>&1 || true # Usually detached already.
   rm -rf "$DATA_DIR" "$EMPTY_DIR" "$MOUNT_DIR"
 }
 trap cleanup EXIT HUP INT TERM
 
 hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT_DIR" "$DMG" >/dev/null
 [[ -x "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" ]]
+cmp "$ROOT/LICENSE" "$MOUNT_DIR/Forge.app/Contents/Resources/LICENSE"
+cmp "$ROOT/target/third-party-notices.txt" "$MOUNT_DIR/Forge.app/Contents/Resources/third-party-notices.txt"
 MOUNTED_VERSION=$(FORGE_ENV=test FORGE_DATA_DIR="$EMPTY_DIR" "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" version)
 hdiutil detach "$MOUNT_DIR" >/dev/null
 
@@ -69,6 +72,7 @@ SCHEMA=$(FORGE_ENV=test FORGE_DATA_DIR="$EMPTY_DIR" "$CLI" schema)
 [[ "$MOUNTED_VERSION" == "$VERSION" ]]
 grep -Fq "\"release\":\"$EXPECTED_RELEASE\"" <<<"$VERSION"
 grep -Fq "\"build\":\"$BUILD_ID\"" <<<"$VERSION"
+grep -Fq '"kind":"release"' <<<"$VERSION"
 grep -Fq "\"sqlite_engine\":\"$SQLITE_VERSION\"" <<<"$SCHEMA"
 printf 'CLI identity: %s\nCLI schema: %s\n' "$VERSION" "$SCHEMA"
 
@@ -81,6 +85,31 @@ if [[ -n "$UNBUNDLED" ]]; then
 fi
 
 forge_write_offline_profile "$PROFILE"
+
+# Without overrides, the app creates the release's own data folder and its CLI reads it,
+# leaving the developer build's data beside it alone.
+FRESH_HOME="$DATA_DIR/fresh-home"
+SUPPORT="$FRESH_HOME/Library/Application Support"
+mkdir -p "$SUPPORT/Forge"
+printf 'developer data\n' > "$SUPPORT/Forge/forge.sqlite3"
+fresh_release() {
+  env -i HOME="$FRESH_HOME" PATH=/usr/bin:/bin TMPDIR="${TMPDIR:-/tmp}" /usr/bin/sandbox-exec -f "$PROFILE" "$@"
+}
+fresh_release "$DESKTOP" >"$DATA_DIR/fresh.stdout" 2>"$DATA_DIR/fresh.stderr" &
+desktop_pid=$!
+sleep 3
+forge_stop_packaged_desktop "$DESKTOP" "$desktop_pid"
+desktop_pid=
+if [[ ! -f "$SUPPORT/dev.danieljosef.forge/forge.sqlite3" ]]; then
+  echo 'release did not open its own data folder' >&2
+  cat "$DATA_DIR/fresh.stderr" >&2
+  exit 1
+fi
+PROJECTS=$(fresh_release "$CLI" project list)
+grep -Fq '"data":[]' <<<"$PROJECTS"
+[[ "$(find "$SUPPORT/Forge" -mindepth 1)" == "$SUPPORT/Forge/forge.sqlite3" ]]
+[[ "$(cat "$SUPPORT/Forge/forge.sqlite3")" == 'developer data' ]]
+printf 'Release data folder: %s\n' "$SUPPORT/dev.danieljosef.forge"
 
 # Seed through the shared core's public API. Every packaged runtime command below
 # runs with no Node/Rust/build-tool PATH and with network access denied.

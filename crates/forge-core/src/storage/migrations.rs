@@ -43,6 +43,7 @@ impl ForgeStore {
             return Ok(());
         }
         validate_historical_schema(&transaction, current_version)?;
+        let backup = self.copy_before_format_change()?;
         let metadata_upgrade = format!(
             "{STORAGE_METADATA_SCHEMA};
              INSERT INTO storage_metadata (id, compatibility_version) VALUES (1, {STORAGE_COMPATIBILITY_VERSION});"
@@ -138,6 +139,7 @@ impl ForgeStore {
             "UPDATE storage_metadata SET compatibility_version = {STORAGE_COMPATIBILITY_VERSION} WHERE id = 1; PRAGMA user_version = {SCHEMA_VERSION};"
         )).map_err(map_sql_error)?;
         migration_fault_after_upgrade()?;
+        backup.keep()?;
         commit(transaction)
     }
 }
@@ -314,6 +316,36 @@ mod migration_tests {
                 .unwrap(),
             0
         );
+    }
+
+    #[test]
+    fn failed_upgrade_keeps_the_earlier_backup() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        let (directory, path) = recognized_v6_store();
+        let backup = directory.path().join("forge.sqlite3.before-format-change");
+        std::fs::write(&backup, "earlier copy").unwrap();
+
+        FAIL_MIGRATION_AFTER_UPGRADE.set(true);
+        let error = ForgeStore::open(&path).unwrap_err();
+        FAIL_MIGRATION_AFTER_UPGRADE.set(false);
+
+        assert_eq!(error.message, "Injected migration failure.");
+        assert_eq!(std::fs::read(&backup).unwrap(), b"earlier copy");
+        assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn upgrade_is_rolled_back_when_the_backup_cannot_be_kept() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        let (directory, path) = recognized_v6_store();
+        let original = std::fs::read(&path).unwrap();
+        std::fs::create_dir(directory.path().join("forge.sqlite3.before-format-change")).unwrap();
+
+        let error = ForgeStore::open(&path).unwrap_err();
+
+        assert_eq!(error.code(), ErrorCode::Storage);
+        assert!(error.message.contains("could not back up its data"), "{error}");
+        assert_eq!(std::fs::read(&path).unwrap(), original);
     }
 
     #[test]

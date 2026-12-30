@@ -79,6 +79,9 @@ async function openStep(name: string) {
 
 function api() {
   return {
+    releaseIdentity: vi
+      .fn()
+      .mockResolvedValue({ release: '1.2.3', build: '1', kind: 'release', commit: null, uncommitted_changes: null }),
     nativeRuntimeSettings: vi
       .fn()
       .mockResolvedValue({ selected: null, selection_error: null, detected: [], problems: [] }),
