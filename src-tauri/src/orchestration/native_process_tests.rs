@@ -1552,7 +1552,7 @@ fn pi_session_receives_forge_data_dir_environment_variable() {
 
 #[test]
 #[expect(clippy::too_many_lines)]
-fn pi_runtime_path_preserves_desktop_order_and_preflight_catches_shadowing_forge_in_prepended_bin() {
+fn pi_runtime_path_preserves_desktop_order_and_a_shadowing_forge_in_a_prepended_bin_does_not_stop_preflight() {
     use std::os::unix::fs::{PermissionsExt, symlink};
 
     let dir = tempfile::tempdir().unwrap();
@@ -1593,7 +1593,7 @@ fn pi_runtime_path_preserves_desktop_order_and_preflight_catches_shadowing_forge
     };
 
     // Valid Forge CLI in user_bin; node, pi, and a shadowing non-Forge `forge` in shared_bin (Homebrew-style).
-    super::installations::write_forge_cli_stub(&user_bin);
+    let own_forge = super::installations::write_forge_cli_stub(&user_bin);
     symlink(&real_node, shared_bin.join("node")).unwrap();
     symlink(&cli, shared_bin.join("pi")).unwrap();
     write_shadow_forge(&shared_bin);
@@ -1620,7 +1620,7 @@ fn pi_runtime_path_preserves_desktop_order_and_preflight_catches_shadowing_forge
     );
 
     // Case 2: saved runtime points to custom_bin (not on desktop_path) with a distinct Pi package
-    // and a shadowing `forge`. Preflight must catch the shadowing `forge` on the resulting runtime PATH.
+    // and a shadowing `forge`. Agents get this app's own CLI, so it does not matter.
     let package2 = root.join("package2");
     fs::create_dir_all(package2.join("dist")).unwrap();
     fs::write(
@@ -1700,7 +1700,8 @@ fn pi_runtime_path_preserves_desktop_order_and_preflight_catches_shadowing_forge
         .ticket
         .reference;
     let workflow = store.default_workflow("PT").unwrap().id;
-    let runtime = super::Orchestration::with_native_settings(store, settings_path, desktop_path);
+    let mut runtime = super::Orchestration::with_native_settings(store, settings_path, desktop_path);
+    runtime.agent_cli.path = own_forge.clone();
     let scope = runtime
         .prepare_scope(super::PrepareScope {
             parent_ref: parent,
@@ -1714,9 +1715,10 @@ fn pi_runtime_path_preserves_desktop_order_and_preflight_catches_shadowing_forge
     let preflight = runtime
         .native_for_scope(&scope, &workflow, runtime.pi.as_ref(), None, None)
         .unwrap();
+    assert_eq!(preflight.forge_cli.as_deref(), own_forge.to_str());
     assert!(
-        preflight.problems.iter().any(|p| p.contains("JSON")),
-        "expected preflight to catch shadowing forge in prepended bin, got: {:?}",
+        !preflight.problems.iter().any(|p| p.contains("`forge`")),
+        "{:?}",
         preflight.problems
     );
 }

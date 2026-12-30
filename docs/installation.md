@@ -1,8 +1,10 @@
 # Install Forge on macOS
 
 Forge supports Apple Silicon and macOS 27.0 or newer. There is no release to
-install yet. Forge Dev, the developer build, is built from source and installed in
-your own Applications folder. It works without the release signing certificate.
+install yet; releases are signed with Forge's own certificate, not Developer ID
+signed or notarized. Forge Dev, the developer build, is built from source and
+installed in your own Applications folder. It is signed with the same certificate
+when that is in your keychain, and ad hoc otherwise.
 
 ## Install or update Forge Dev
 
@@ -41,6 +43,24 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Agent launchers do not necessarily read interactive shell files. Configure the
 launcher's environment explicitly and restart it, then check `command -v forge`.
+
+## The `forge` CLI agents use
+
+Work groups do not need `forge` on your PATH. Agents always run the CLI from the app
+that started them, even when another installation's `forge`, or Foundry's, comes first
+on your PATH or in your shell startup files. Forge does this only inside the agents'
+shells: Claude Code runs Forge's `agent-shell-setup.sh`, in Forge's data directory,
+through `CLAUDE_ENV_FILE` (your own `CLAUDE_ENV_FILE` runs first), and Pi runs it after
+your `shellCommandPrefix`. Your PATH and shell files are not changed.
+
+Before a work group starts or resumes, preflight runs the agents' shell and checks which
+`forge` it finds. If that is not the app's own, for example because a startup file makes
+PATH read-only, the start stops and names the `forge` that would have run. A group's
+Details show the CLI its agents use. A Claude Code `SessionStart` hook that puts another
+`forge` first is not checked.
+
+A build run from source uses the `forge` beside its executable, such as
+`target/debug/forge`. Without one, preflight asks you to run `cargo build -p forge-cli`.
 
 ## Pi and Node for work groups
 

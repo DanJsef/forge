@@ -18,12 +18,12 @@ fail() {
   exit 1
 }
 
-# A copy of the script, so its build output never lands in this checkout.
+# A copy of the scripts, so its build output never lands in this checkout.
 REPO="$TEST_ROOT/repo"
 TOOLS="$TEST_ROOT/tools"
 KNOBS="$TEST_ROOT/knobs"
 mkdir -p "$REPO/scripts" "$TOOLS"
-cp "$ROOT/scripts/install-dev.sh" "$REPO/scripts/"
+cp "$ROOT/scripts/"{install-dev,build-developer,release-signing}.sh "$REPO/scripts/"
 cp "$ROOT/release.env" "$REPO/"
 printf '#include <unistd.h>\nint main(void) { sleep(120); return 0; }\n' > "$TEST_ROOT/desktop.c"
 cc -o "$TEST_ROOT/desktop" "$TEST_ROOT/desktop.c"
@@ -46,6 +46,8 @@ export -f make_app
 cat > "$TOOLS/cargo" <<'TOOL'
 #!/bin/bash
 : > "$KNOBS/built"
+mkdir -p target/aarch64-apple-darwin/release
+cp "$TEST_ROOT/desktop" target/aarch64-apple-darwin/release/forge # The build signs it.
 TOOL
 cat > "$TOOLS/npm" <<'TOOL'
 #!/bin/bash

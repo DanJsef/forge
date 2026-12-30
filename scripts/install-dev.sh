@@ -100,9 +100,7 @@ export MACOSX_DEPLOYMENT_TARGET="$MINIMUM_MACOS_VERSION"
 export PATH="$HOME/.cargo/bin:$PATH"
 BUILT="$ROOT/target/$RELEASE_TARGET/release/bundle/macos/Forge Dev.app"
 rm -rf "${BUILT:?}"
-# The app bundles the CLI that was built last, so both are always built here.
-cargo build --locked --release --target "$RELEASE_TARGET" -p forge-cli
-npm exec tauri -- build --target "$RELEASE_TARGET" --bundles app --config \
+"$ROOT/scripts/build-developer.sh" --bundles app --config \
   "{\"bundle\":{\"macOS\":{\"bundleVersion\":\"$BUILD_ID\",\"minimumSystemVersion\":\"$MINIMUM_MACOS_VERSION\"}}}"
 
 mkdir -p "$HOME/Applications" "$(dirname "$LINK")"

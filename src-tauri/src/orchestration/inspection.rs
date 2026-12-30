@@ -273,6 +273,6 @@ impl Orchestration {
 }
 
 /// POSIX single-quoting for a copyable shell command.
-fn quote(value: &str) -> String {
+pub(super) fn quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', r"'\''"))
 }

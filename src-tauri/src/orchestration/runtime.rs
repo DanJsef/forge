@@ -363,6 +363,7 @@ impl Orchestration {
             saved,
             store,
             desktop_path: std::env::var_os("PATH").unwrap_or_default(),
+            agent_cli: Default::default(),
             pi,
             claude_sessions: claude_code.clone(),
             claude_code,
