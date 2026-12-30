@@ -1,0 +1,7 @@
+# Work group agents build and test side by side; one job per core each overloads the machine.
+# To use more: `cargo build -j 10`, `RUST_TEST_THREADS=10 cargo test`.
+[build]
+jobs = 4
+
+[env]
+RUST_TEST_THREADS = "4"

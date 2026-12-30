@@ -1,0 +1,10 @@
+/* ---------- Scrollbars (app and preview only; the landing page keeps overlay scrollbars): a pill thumb on a transparent track. WebKit (the app) and Chromium (the preview) read
+   these pseudo-elements; scrollbar-color would make Chromium ignore them. ---------- */
+::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--scrollbar-size);
+  background: var(--scrollbar-thumb) padding-box;
+}
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--scrollbar-thumb-active); }

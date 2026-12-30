@@ -1,0 +1,85 @@
+{
+ "snapshot": {
+  "resume_command": null,
+  "pause_unavailable": "A command step cannot pause on its own; pause or stop the group to end it.",
+  "command": "echo ready",
+  "command_end": "success",
+  "id": "faf6ccd5-169f-437a-b45b-827d005ccf98",
+  "ticket_ref": "RT-3",
+  "workspace": {
+   "reference": "refs/heads/forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3",
+   "path": "/sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3",
+   "commit": "6a0c86121bf7c618f2b5a258df66ff48f03479c1"
+  },
+  "profile": {
+   "label": "Setup",
+   "configured": {
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null
+   },
+   "model": null,
+   "reasoning": null,
+   "supported_reasoning": [],
+   "problems": []
+  },
+  "context": "echo ready",
+  "result": {
+   "final_prose": null,
+   "observed_git": {
+    "base": "6a0c86121bf7c618f2b5a258df66ff48f03479c1",
+    "head": "6a0c86121bf7c618f2b5a258df66ff48f03479c1",
+    "reference": "refs/heads/forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3",
+    "path": "/sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3"
+   },
+   "problems": [
+    "Group stopped; retained evidence cannot authorize handoff."
+   ],
+   "missing_report": false,
+   "candidate_ready": false
+  },
+  "report_history": [],
+  "integration": null,
+  "activity": "routed to Implement",
+  "input": "accounted",
+  "input_revision": 0,
+  "steering_messages": [],
+  "settled": true,
+  "root": "exited",
+  "input_open": false,
+  "clear_queue_acknowledged": false,
+  "abort_acknowledged": false,
+  "conversation": [
+   {
+    "id": "faf6ccd5-169f-437a-b45b-827d005ccf98:0",
+    "kind": "command_output",
+    "origin": null,
+    "text": "ready\n",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   }
+  ],
+  "attention": [],
+  "warnings": []
+ },
+ "step": {
+  "part": "ticket",
+  "step": "Setup",
+  "role": "command",
+  "target": null,
+  "run": 1,
+  "merger": false,
+  "replaced": false
+ },
+ "session_id": null,
+ "process": {
+  "id": 39043,
+  "started": [
+   1798473492,
+   105506
+  ]
+ },
+ "suspended": false,
+ "run_messages_start": 0
+}

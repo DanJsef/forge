@@ -1,0 +1,94 @@
+/* Execution, native runtime and Claude Code settings layout. Looks come from src/design/components.css. */
+.execution-settings { display: grid; gap: var(--space-6); padding-bottom: var(--space-6); }
+.role-profile > p { color: var(--text-muted); }
+.settings-conflict details { margin-block: var(--space-3); }
+.settings-conflict pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.role-profile { min-width: 0; margin-bottom: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.role-profile legend { padding-right: var(--space-3); font-size: var(--type-section); font-weight: 600; }
+.role-profile .field { margin-top: var(--space-4); }
+.role-profile textarea { min-height: 140px; }
+.profile-selections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+.profile-selections .runtime-field { grid-column: 1 / -1; }
+@media (max-width: 640px) { .profile-selections { grid-template-columns: 1fr; gap: 0; } }
+.runtime-settings { display: grid; gap: var(--space-3); max-width: 960px; padding-block: var(--space-4); }
+.runtime-settings > h3 { font-size: var(--type-section); font-weight: 600; }
+.runtime-settings > p:not([role]) { color: var(--text-muted); }
+.runtime-settings .role-profile { display: grid; gap: var(--space-3); margin-bottom: 0; }
+.runtime-settings .role-profile .field { margin-top: 0; }
+:is(.runtime-settings, .role-profile) > button { justify-self: start; }
+/* Step inspector: a header, then hairline-separated groups (Step, Targets, Agent, Outcomes). Items look like .bounded-item. */
+.workflow-editor, .inspector-content, .inspector-group { display: grid; gap: var(--space-3); min-width: 0; }
+.inspector-content { gap: var(--space-4); }
+/* WorkGroups.css styles its own .inspector-content as a scroll pane; the step inspector is not one. */
+.workflow-inspector .inspector-content { min-height: 0; padding: 0; overflow: visible; scrollbar-gutter: auto; }
+.inspector-head, .inspector-group-head { display: flex; align-items: center; gap: var(--space-1); }
+.inspector-head { align-items: flex-start; }
+.inspector-head > div { margin-right: auto; }
+.inspector-head h3 { display: flex; align-items: center; gap: var(--space-2); }
+.inspector-group-head { justify-content: space-between; }
+.inspector-detail { color: var(--text-muted); font-size: var(--type-secondary); }
+.inspector-group, .inspector-foot { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.inspector-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.inspector-wide { grid-column: 1 / -1; }
+.inspector-overview { display: grid; gap: var(--space-2); }
+.inspector-overview dt { font-weight: 600; }
+.inspector-overview dd { color: var(--text-muted); font-size: var(--type-secondary); }
+.workflow-inspector .profile-selections { gap: var(--space-3); }
+/* Workflow spine: one top-down drawing of every part, redrawn from the draft. Geometry lives in WorkflowSpine.tsx. */
+.workflow-spine { --spine-x: 250px; display: grid; gap: var(--space-6); width: 600px; max-width: 100%; overflow-x: auto; }
+.workflow-spine > * { position: relative; }
+.workflow-spine > :not(:first-child)::before { content: ''; position: absolute; top: calc(-1 * var(--space-6)); left: var(--spine-x); height: var(--space-6); border-left: 1.5px solid var(--text-muted); }
+.spine-terminal { width: 160px; margin-left: calc(var(--spine-x) - 80px); padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--text-muted); font-size: var(--type-secondary); text-align: center; }
+.workflow-spine > .spine-terminal::before { left: 80px; }
+.spine-band { border: 1px solid var(--border); border-radius: var(--radius-surface); }
+.spine-band[data-part='ticket'] { outline: 1px solid var(--border); outline-offset: var(--space-1); }
+.execution-settings .workflow-form header { justify-content: flex-start; padding: 0; }
+.workflow-form .spine-band > header { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) var(--space-4) 0; }
+.spine-band > header h4 { font-size: var(--type-body); font-weight: 600; }
+.spine-band > header span { color: var(--text-muted); font-size: var(--type-secondary); }
+.spine-empty { width: fit-content; margin: var(--space-3) auto var(--space-4); padding: var(--space-2) var(--space-4); border: 1px dashed var(--border); border-radius: var(--radius-surface); color: var(--text-muted); }
+.spine-canvas { position: relative; isolation: isolate; }
+.spine-canvas > svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.spine-edge { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.spine-edge[data-done] { stroke: var(--success); }
+.spine-arrow { fill: var(--text-muted); }
+.spine-label { --lx: 0px; position: absolute; z-index: 1; transform: translate(-50%, -50%); padding: 0 var(--space-1); background: var(--surface-base); color: var(--text-muted); font-family: var(--font-mono); font-size: var(--type-meta); width: max-content; max-width: calc(2 * var(--lx)); overflow-wrap: anywhere; pointer-events: none; }
+/* Arc labels sit beside their arc, away from the nodes, and wrap within the space between arc and canvas edge. */
+.spine-label[data-side='right'] { max-width: calc(100% - var(--lx) - var(--space-1)); transform: translate(var(--space-1), -50%); }
+.spine-label[data-side='left'] { max-width: calc(var(--lx) - var(--space-1)); transform: translate(calc(-100% - var(--space-1)), -50%); text-align: right; }
+.spine-node { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-panel); color: var(--text); text-align: left; cursor: pointer; }
+.spine-node:hover { background: var(--surface-raised); }
+.spine-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.spine-node-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.spine-node-head strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.spine-node-meta { overflow: hidden; color: var(--text-muted); font-size: var(--type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.spine-node-meta em { color: var(--danger); font-style: normal; }
+.spine-end { position: absolute; display: grid; place-items: center; height: 24px; border: 1px dashed var(--border); border-radius: var(--radius-control); color: var(--text-muted); font-size: var(--type-meta); }
+.spine-integration { display: flex; align-items: center; padding: var(--space-4); }
+.spine-builtin { padding: var(--space-2) var(--space-3); border: 1px dashed var(--border); border-radius: var(--radius-surface); color: var(--text-muted); font-size: var(--type-secondary); }
+/* nowrap: the wire holds the fixed label "on conflict" */
+.spine-wire { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); color: var(--text-muted); font-family: var(--font-mono); font-size: var(--type-meta); white-space: nowrap; }
+.spine-wire::before, .spine-wire::after { content: ''; width: var(--space-6); border-top: 1.5px solid var(--text-muted); }
+.spine-integration .spine-node { position: static; width: 220px; height: 56px; }
+/* Workflow section: header with save controls, then the spine with the inspector docked right beside it. */
+.workflow-form { display: grid; gap: var(--space-2); }
+.workflow-form > button { justify-self: start; }
+.workflow-form > .workflow-header { flex-wrap: wrap; gap: var(--space-3); align-items: center; padding-bottom: var(--space-4); }
+.workflow-header > :first-child { min-width: 0; margin-right: auto; }
+.workflow-save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.execution-settings .workflow-header h2 { font-size: var(--type-section); }
+.workflow-save > span { color: var(--text-muted); font-size: var(--type-secondary); }
+/* The dropdown shows its workflow's whole name while there is room, then an ellipsis. */
+.workflow-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.workflow-switcher { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-2); }
+.workflow-switcher > select { width: auto; min-width: 0; font-weight: 600; text-overflow: ellipsis; }
+.workflow-dialog-form { display: grid; gap: var(--space-4); }
+/* Spare width falls after the inspector, never between it and the spine. */
+.workflow-layout { display: grid; grid-template-columns: 600px minmax(380px, 520px); justify-content: start; gap: var(--space-6); align-items: start; }
+.workflow-inspector { position: sticky; top: var(--space-4); display: grid; padding: var(--space-4); gap: var(--space-3); max-height: calc(100vh - var(--space-8)); overflow-y: auto; }
+.spine-band > header > button { margin-left: auto; }
+.spine-node[aria-pressed='true'] { border-color: var(--accent); background: var(--surface-raised); }
+.spine-edge[data-active] { stroke: var(--accent); }
+.spine-label[data-active] { color: var(--accent); }
+:is(.spine-edge, .spine-label)[data-dim] { opacity: 0.35; }
+@media (max-width: 1100px) { .workflow-layout { grid-template-columns: minmax(0, 1fr); } .workflow-inspector { position: static; max-height: none; width: 100%; } }

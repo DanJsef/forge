@@ -1,0 +1,672 @@
+{
+  "projects": [
+    {
+      "prefix": "FRG",
+      "name": "Forge",
+      "archived": false
+    },
+    {
+      "prefix": "WEB",
+      "name": "Personal site",
+      "archived": false
+    },
+    {
+      "prefix": "LAB",
+      "name": "Next idea",
+      "archived": false
+    },
+    {
+      "prefix": "OLD",
+      "name": "Reading room",
+      "archived": true
+    }
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "project": "FRG",
+      "name": "desktop"
+    },
+    {
+      "id": "l2",
+      "project": "FRG",
+      "name": "data"
+    },
+    {
+      "id": "l3",
+      "project": "FRG",
+      "name": "cli"
+    },
+    {
+      "id": "l4",
+      "project": "FRG",
+      "name": "polish"
+    },
+    {
+      "id": "l5",
+      "project": "WEB",
+      "name": "writing"
+    }
+  ],
+  "tasks": [
+    {
+      "ref": "FRG-1",
+      "project": "FRG",
+      "number": 1,
+      "title": "Ship the local-first workspace",
+      "stage": "in-progress",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:01:00.000Z",
+      "updated": "2026-09-18T07:01:00.000Z"
+    },
+    {
+      "ref": "FRG-2",
+      "project": "FRG",
+      "number": 2,
+      "title": "Define the task model",
+      "stage": "done",
+      "parent": "FRG-1",
+      "blockers": [],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:02:00.000Z",
+      "updated": "2026-09-18T07:02:00.000Z"
+    },
+    {
+      "ref": "FRG-3",
+      "project": "FRG",
+      "number": 3,
+      "title": "Persist task edits atomically",
+      "stage": "in-progress",
+      "parent": "FRG-1",
+      "blockers": [],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:03:00.000Z",
+      "updated": "2026-09-18T07:03:00.000Z"
+    },
+    {
+      "ref": "FRG-4",
+      "project": "FRG",
+      "number": 4,
+      "title": "Validate hierarchy changes",
+      "stage": "to-do",
+      "parent": "FRG-3",
+      "blockers": [
+        "FRG-7"
+      ],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:04:00.000Z",
+      "updated": "2026-09-18T07:04:00.000Z"
+    },
+    {
+      "ref": "FRG-5",
+      "project": "FRG",
+      "number": 5,
+      "title": "Prevent dependency cycles",
+      "stage": "to-do",
+      "parent": "FRG-3",
+      "blockers": [
+        "FRG-4"
+      ],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:05:00.000Z",
+      "updated": "2026-09-18T07:05:00.000Z"
+    },
+    {
+      "ref": "FRG-6",
+      "project": "FRG",
+      "number": 6,
+      "title": "Document the local data location",
+      "stage": "backlog",
+      "parent": "FRG-1",
+      "blockers": [],
+      "labels": [
+        "l3"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:06:00.000Z",
+      "updated": "2026-09-18T07:06:00.000Z"
+    },
+    {
+      "ref": "FRG-7",
+      "project": "FRG",
+      "number": 7,
+      "title": "Add task revision guards",
+      "stage": "done",
+      "parent": "FRG-3",
+      "blockers": [],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:07:00.000Z",
+      "updated": "2026-09-18T07:07:00.000Z"
+    },
+    {
+      "ref": "FRG-8",
+      "project": "FRG",
+      "number": 8,
+      "title": "Keep agent edits visible",
+      "stage": "to-do",
+      "parent": "FRG-1",
+      "blockers": [
+        "FRG-3",
+        "FRG-9"
+      ],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:08:00.000Z",
+      "updated": "2026-09-18T07:08:00.000Z"
+    },
+    {
+      "ref": "FRG-9",
+      "project": "FRG",
+      "number": 9,
+      "title": "Read changes without stealing focus",
+      "stage": "in-progress",
+      "parent": "FRG-8",
+      "blockers": [],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:09:00.000Z",
+      "updated": "2026-09-18T07:09:00.000Z"
+    },
+    {
+      "ref": "FRG-10",
+      "project": "FRG",
+      "number": 10,
+      "title": "Capture a task without leaving the list",
+      "stage": "to-do",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:10:00.000Z",
+      "updated": "2026-09-18T07:10:00.000Z"
+    },
+    {
+      "ref": "FRG-11",
+      "project": "FRG",
+      "number": 11,
+      "title": "Create the project switcher",
+      "stage": "to-do",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:11:00.000Z",
+      "updated": "2026-09-18T07:11:00.000Z"
+    },
+    {
+      "ref": "FRG-12",
+      "project": "FRG",
+      "number": 12,
+      "title": "Make empty states useful",
+      "stage": "backlog",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:12:00.000Z",
+      "updated": "2026-09-18T07:12:00.000Z"
+    },
+    {
+      "ref": "FRG-13",
+      "project": "FRG",
+      "number": 13,
+      "title": "Check enlarged text in the inspector",
+      "stage": "backlog",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:13:00.000Z",
+      "updated": "2026-09-18T07:13:00.000Z"
+    },
+    {
+      "ref": "FRG-14",
+      "project": "FRG",
+      "number": 14,
+      "title": "Show ancestor context in search results",
+      "stage": "backlog",
+      "parent": null,
+      "blockers": [
+        "FRG-11"
+      ],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:14:00.000Z",
+      "updated": "2026-09-18T07:14:00.000Z"
+    },
+    {
+      "ref": "FRG-15",
+      "project": "FRG",
+      "number": 15,
+      "title": "Keep labels project-scoped",
+      "stage": "done",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:15:00.000Z",
+      "updated": "2026-09-18T07:15:00.000Z"
+    },
+    {
+      "ref": "FRG-16",
+      "project": "FRG",
+      "number": 16,
+      "title": "Allow stage changes on blocked work",
+      "stage": "to-do",
+      "parent": "FRG-2",
+      "blockers": [],
+      "labels": [
+        "l1"
+      ],
+      "description": "This is unfinished work beneath a completed parent. Its stage and readiness are independent of the parent.",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:16:00.000Z",
+      "updated": "2026-09-18T07:16:00.000Z"
+    },
+    {
+      "ref": "FRG-17",
+      "project": "FRG",
+      "number": 17,
+      "title": "Replace the custom status system",
+      "stage": "canceled",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:17:00.000Z",
+      "updated": "2026-09-18T07:17:00.000Z"
+    },
+    {
+      "ref": "FRG-24",
+      "project": "FRG",
+      "number": 24,
+      "title": "Retain drafts during concurrent edits",
+      "stage": "to-do",
+      "parent": "FRG-9",
+      "blockers": [
+        "FRG-3",
+        "FRG-9"
+      ],
+      "labels": [
+        "l1",
+        "l4"
+      ],
+      "description": "Keep the human’s draft intact when a CLI edit arrives.\n\n- Refresh the surrounding list automatically.\n- Preserve the cursor and keyboard focus.\n- Review a conflicting edit before saving.\n\nAn agent update must never become a silent overwrite.",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:24:00.000Z",
+      "updated": "2026-09-18T07:24:00.000Z"
+    },
+    {
+      "ref": "FRG-25",
+      "project": "FRG",
+      "number": 25,
+      "title": "Name the command palette actions",
+      "stage": "backlog",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:25:00.000Z",
+      "updated": "2026-09-18T07:25:00.000Z"
+    },
+    {
+      "ref": "FRG-40",
+      "project": "FRG",
+      "number": 40,
+      "title": "Authentication experiment",
+      "stage": "backlog",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l2"
+      ],
+      "description": "",
+      "trash": true,
+      "revision": 1,
+      "created": "2026-09-18T07:40:00.000Z",
+      "updated": "2026-09-18T07:40:00.000Z"
+    },
+    {
+      "ref": "FRG-41",
+      "project": "FRG",
+      "number": 41,
+      "title": "Password reset",
+      "stage": "to-do",
+      "parent": "FRG-40",
+      "blockers": [],
+      "labels": [
+        "l1"
+      ],
+      "description": "",
+      "trash": true,
+      "revision": 1,
+      "created": "2026-09-18T07:41:00.000Z",
+      "updated": "2026-09-18T07:41:00.000Z"
+    },
+    {
+      "ref": "FRG-42",
+      "project": "FRG",
+      "number": 42,
+      "title": "Email template",
+      "stage": "backlog",
+      "parent": "FRG-41",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": true,
+      "revision": 1,
+      "created": "2026-09-18T07:42:00.000Z",
+      "updated": "2026-09-18T07:42:00.000Z"
+    },
+    {
+      "ref": "WEB-1",
+      "project": "WEB",
+      "number": 1,
+      "title": "Publish the new home page",
+      "stage": "in-progress",
+      "parent": null,
+      "blockers": [],
+      "labels": [],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:01:00.000Z",
+      "updated": "2026-09-18T07:01:00.000Z"
+    },
+    {
+      "ref": "WEB-2",
+      "project": "WEB",
+      "number": 2,
+      "title": "Write the project notes",
+      "stage": "to-do",
+      "parent": "WEB-1",
+      "blockers": [],
+      "labels": [
+        "l5"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:02:00.000Z",
+      "updated": "2026-09-18T07:02:00.000Z"
+    },
+    {
+      "ref": "WEB-3",
+      "project": "WEB",
+      "number": 3,
+      "title": "Remove the old navigation",
+      "stage": "backlog",
+      "parent": "WEB-1",
+      "blockers": [],
+      "labels": [],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:03:00.000Z",
+      "updated": "2026-09-18T07:03:00.000Z"
+    },
+    {
+      "ref": "OLD-1",
+      "project": "OLD",
+      "number": 1,
+      "title": "Archive the reading experiments",
+      "stage": "done",
+      "parent": null,
+      "blockers": [],
+      "labels": [],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T07:01:00.000Z",
+      "updated": "2026-09-18T07:01:00.000Z"
+    },
+    {
+      "ref": "FRG-60",
+      "project": "FRG",
+      "number": 60,
+      "title": "Release hardening",
+      "stage": "done",
+      "parent": null,
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:00:00.000Z",
+      "updated": "2026-09-18T08:00:00.000Z"
+    },
+    {
+      "ref": "FRG-61",
+      "project": "FRG",
+      "number": 61,
+      "title": "Keyboard workflows",
+      "stage": "done",
+      "parent": "FRG-60",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:01:00.000Z",
+      "updated": "2026-09-18T08:01:00.000Z"
+    },
+    {
+      "ref": "FRG-62",
+      "project": "FRG",
+      "number": 62,
+      "title": "Task navigation",
+      "stage": "done",
+      "parent": "FRG-61",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:02:00.000Z",
+      "updated": "2026-09-18T08:02:00.000Z"
+    },
+    {
+      "ref": "FRG-63",
+      "project": "FRG",
+      "number": 63,
+      "title": "Hierarchy navigation",
+      "stage": "done",
+      "parent": "FRG-62",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:03:00.000Z",
+      "updated": "2026-09-18T08:03:00.000Z"
+    },
+    {
+      "ref": "FRG-64",
+      "project": "FRG",
+      "number": 64,
+      "title": "Deep task context",
+      "stage": "done",
+      "parent": "FRG-63",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:04:00.000Z",
+      "updated": "2026-09-18T08:04:00.000Z"
+    },
+    {
+      "ref": "FRG-65",
+      "project": "FRG",
+      "number": 65,
+      "title": "Ancestor breadcrumbs",
+      "stage": "done",
+      "parent": "FRG-64",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:05:00.000Z",
+      "updated": "2026-09-18T08:05:00.000Z"
+    },
+    {
+      "ref": "FRG-66",
+      "project": "FRG",
+      "number": 66,
+      "title": "Overflow handling",
+      "stage": "done",
+      "parent": "FRG-65",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:06:00.000Z",
+      "updated": "2026-09-18T08:06:00.000Z"
+    },
+    {
+      "ref": "FRG-67",
+      "project": "FRG",
+      "number": 67,
+      "title": "Narrow inspector",
+      "stage": "done",
+      "parent": "FRG-66",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:07:00.000Z",
+      "updated": "2026-09-18T08:07:00.000Z"
+    },
+    {
+      "ref": "FRG-68",
+      "project": "FRG",
+      "number": 68,
+      "title": "Focus restoration",
+      "stage": "done",
+      "parent": "FRG-67",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:08:00.000Z",
+      "updated": "2026-09-18T08:08:00.000Z"
+    },
+    {
+      "ref": "FRG-69",
+      "project": "FRG",
+      "number": 69,
+      "title": "Return to the original row",
+      "stage": "to-do",
+      "parent": "FRG-68",
+      "blockers": [],
+      "labels": [
+        "l4"
+      ],
+      "description": "Ten levels deep. Every ancestor stays reachable without ten columns of indentation in the main list.",
+      "trash": false,
+      "revision": 1,
+      "created": "2026-09-18T08:09:00.000Z",
+      "updated": "2026-09-18T08:09:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The Forge desktop can invoke only its typed project commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

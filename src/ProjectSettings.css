@@ -1,0 +1,39 @@
+/* Layout only: controls come from src/design/components.css. */
+.project-settings { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.project-settings-sections { position: sticky; top: var(--space-4); display: grid; }
+.project-settings .settings-page { max-width: none; }
+/* Workflow takes the full width for the spine and inspector; the other sections stay a readable column. */
+.project-settings .settings-page > section:not(.project-settings-workflow) { display: grid; align-content: start; max-width: 720px; }
+.project-settings .settings-page > section > h2 { margin-bottom: var(--space-4); font-size: var(--type-section); }
+.project-settings section > .settings-row { padding: var(--space-4) 0; border-top: 1px solid var(--border); }
+.project-settings .answer-window-field { display: flex; align-items: center; gap: var(--space-2); }
+.project-settings .answer-window-field > .input { width: 72px; }
+.project-settings .settings-row > :first-child { flex: 1 1 280px; }
+.project-settings .settings-row h3 { font-size: var(--type-body); }
+@media (max-width: 720px) {
+  .project-settings { grid-template-columns: minmax(0, 1fr); }
+}
+/* Labels: the list beside the selected label, or above it when the section is narrow. */
+.label-settings { display: grid; grid-template-columns: 220px minmax(0, 1fr); border: 1px solid var(--border); }
+/* .project-page header would otherwise pad this bar like a page header. */
+.label-settings > section > header { justify-content: space-between; padding: var(--space-1) var(--space-3); }
+.label-settings > section > .empty-state { margin: var(--space-3); }
+.label-none-needed, .label-read-failure { margin-bottom: var(--space-3); }
+.label-row-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.label-details { display: grid; align-content: start; justify-items: start; gap: var(--space-4); }
+.label-details > * { margin: 0 var(--space-4); }
+.label-details > :first-child { margin-top: var(--space-4); }
+.label-details > :last-child { margin-bottom: var(--space-4); }
+.label-details > .callout { justify-self: stretch; }
+.label-requirements { display: grid; gap: var(--space-2); }
+.label-requirement { display: flex; align-items: flex-start; gap: var(--space-2); }
+.label-requirement > div { padding-top: var(--space-1); }
+.label-name { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); justify-self: stretch; }
+.label-name > .field { flex: 1 1 180px; }
+.label-name > p { flex-basis: 100%; font-size: var(--type-secondary); }
+@container (width < 648px) {
+  .label-settings { grid-template-columns: minmax(0, 1fr); }
+  /* The list's own right hairline lands on the frame's. */
+  .label-settings > :first-child { margin-right: -1px; }
+  .label-details { border-top: 1px solid var(--border); }
+}

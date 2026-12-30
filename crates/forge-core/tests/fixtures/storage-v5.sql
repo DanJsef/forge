@@ -1,0 +1,47 @@
+PRAGMA application_id = 1179603527;
+PRAGMA user_version = 5;
+CREATE TABLE projects (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    prefix TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    revision TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))
+);
+CREATE TABLE receipts (
+    request_key TEXT PRIMARY KEY NOT NULL,
+    fingerprint TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    committed_at TEXT NOT NULL
+);
+CREATE TABLE task_sequences (
+    project_id TEXT PRIMARY KEY NOT NULL REFERENCES projects(id),
+    next_number INTEGER NOT NULL CHECK (next_number > 0)
+);
+CREATE TABLE tasks (
+    project_id TEXT NOT NULL REFERENCES projects(id),
+    number INTEGER NOT NULL CHECK (number > 0),
+    title TEXT NOT NULL,
+    description TEXT,
+    stage TEXT NOT NULL CHECK (stage IN ('backlog', 'to-do', 'in-progress', 'done', 'canceled')),
+    revision TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    trashed_at TEXT,
+    parent_number INTEGER,
+    PRIMARY KEY (project_id, number),
+    FOREIGN KEY (project_id, parent_number) REFERENCES tasks(project_id, number)
+);
+CREATE TABLE dependencies (
+    project_id TEXT NOT NULL REFERENCES projects(id),
+    blocker_number INTEGER NOT NULL,
+    dependent_number INTEGER NOT NULL,
+    PRIMARY KEY (project_id, blocker_number, dependent_number),
+    FOREIGN KEY (project_id, blocker_number) REFERENCES tasks(project_id, number),
+    FOREIGN KEY (project_id, dependent_number) REFERENCES tasks(project_id, number),
+    CHECK (blocker_number <> dependent_number)
+);
+INSERT INTO projects VALUES ('project-id', 'Atlas', 'AT', 'project-revision', '2026-09-20T00:00:00.000Z', '2026-09-20T00:00:00.000Z', 0);
+INSERT INTO task_sequences VALUES ('project-id', 2);
+INSERT INTO tasks VALUES ('project-id', 1, 'Preserved task', NULL, 'backlog', 'task-revision', '2026-09-20T00:00:00.000Z', '2026-09-20T00:00:00.000Z', NULL, NULL);

@@ -1,0 +1,12 @@
+// The landing page: a static-only Worker (no script) serving the landing build.
+{
+  "name": "forge-landing",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-landing",
+    "not_found_handling": "none"
+  },
+  "routes": [{ "pattern": "forge.danieljosef.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

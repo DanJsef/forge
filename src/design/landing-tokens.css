@@ -1,0 +1,40 @@
+/*
+ * Landing-surface tokens: the four approved exceptions to the Quiet system, loaded only by the landing page.
+ * They never appear in the app. Rules: docs/design/style-guide.md, "Landing surface".
+ */
+:root {
+  /* 1. Prototype A1 display and lede sizes the app's type scale lacks. */
+  --display-hero: 88px;
+  --display-hero-narrow: 48px;
+  --display-section: 64px;
+  --display-section-narrow: 40px;
+  --display-caption: 44px;
+  --display-caption-narrow: 30px;
+  --display-statement: 52px;
+  --display-statement-narrow: 32px;
+  --display-cta: 72px;
+  --display-cta-narrow: 40px;
+  --display-lede: 21px;
+  --display-lede-small: 17px;
+
+  /* 2. The soft violet brand glow behind the hero and the call to action. */
+  --brand-glow: color-mix(in srgb, var(--accent) 16%, transparent);
+
+  /* 3. Feature tiles breathe more than the standard 16px card. */
+  --tile-padding: 32px;
+
+  /* 4. The product window's traffic-light dots (its overlay shadow and terminal box reuse app tokens). */
+  --window-dot: var(--border);
+  --window-dot-radius: 50%;
+  --terminal-height: 136px;
+
+  /* Page layout: the sticky nav and the section rhythm, larger steps than the app's --space-* scale reaches. */
+  --nav-height: 52px;
+  --landing-space-7: 28px;
+  --landing-space-14: 56px;
+  --landing-space-16: 64px;
+  --landing-space-30: 120px;
+  --landing-space-35: 140px;
+  --landing-space-40: 160px;
+  --landing-space-50: 200px;
+}

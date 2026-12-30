@@ -1,0 +1,334 @@
+/* Layout for the shell, tickets and project screens. Looks come from src/design; values are tokens only. */
+body { min-width: 320px; min-height: 100vh; zoom: var(--interface-scale, 1); }
+button { cursor: pointer; }
+input, select, textarea { min-width: 0; }
+.icon { display: block; flex-shrink: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Shell: navigation is in the rail's flow, not positioned over it. */
+.app-shell { min-height: 100vh; display: grid; grid-template-columns: 204px minmax(0, 1fr); }
+.project-rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-3) var(--space-3); border-right: 1px solid var(--border); background: var(--surface-sunken); }
+.brand-row { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2) var(--space-4); font-size: var(--type-section); font-weight: 600; }
+.brand-mark { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--accent); }
+.rail-search, .rail-new-project, .archive-nav, .rail-help, .project-link, .project-navigation button { color: var(--text-muted); }
+:is(.rail-search, .rail-new-project, .archive-nav, .rail-help, .project-link, .project-navigation button):is(:hover, [aria-current], [aria-pressed="true"]) { color: var(--text); }
+.rail-search kbd { margin-left: auto; }
+.workspace-topbar-actions select { width: auto; }
+/* A long current crumb (a group's parent title) ends in an ellipsis; its title attribute holds the full text. */
+.workspace-topbar-crumb { flex: 1 1 0; min-width: 8ch; max-width: max-content; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-topbar :is(.workbench-value, .workspace-topbar-crumb.muted) { color: var(--text-muted); }
+.rail-heading { padding: var(--space-6) var(--space-2) var(--space-2); }
+.rail-heading h1, .project-navigation > span { color: var(--text-muted); font-size: var(--type-meta); font-weight: 400; }
+.project-list, .project-navigation, .rail-footer { display: grid; gap: var(--space-1); }
+.prefix-tile { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; font-family: var(--font-mono); font-size: var(--type-meta); }
+.project-link-copy { min-width: 0; display: flex; align-items: center; gap: var(--space-2); flex: 1; }
+.project-link-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.project-link[aria-current] strong, .project-navigation button[aria-current="page"] { font-weight: 600; }
+.project-link-copy small { margin-left: auto; color: var(--text-muted); font-size: var(--type-meta); }
+.project-link-copy .count-badge + small { margin-left: 0; }
+.project-navigation > span { padding: var(--space-6) var(--space-2) var(--space-2); }
+.rail-footer { margin-top: auto; }
+.rail-message { margin: var(--space-4) var(--space-2); }
+.shortcut-list { display: grid; gap: var(--space-3); }
+.shortcut-list > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: var(--space-4); }
+.workspace { min-width: 0; container-type: inline-size; padding: 0 var(--space-6) var(--space-10); }
+.workspace-fixed { height: 100dvh; padding-bottom: 0; overflow: hidden; display: flex; flex-direction: column; }
+.workspace-fixed :has(.git-module) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.workspace-topbar { position: sticky; top: 0; z-index: 5; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); background: var(--surface-base); margin: 0 calc(-1 * var(--space-6)); padding: var(--space-2) var(--space-6); border-bottom: 1px solid var(--border); }
+.workspace-topbar > span:first-child { width: 24px; text-align: center; font-family: var(--font-mono); font-size: var(--type-meta); }
+/* nowrap: per spec the project, section and palette crumbs never shrink (even a long project name); the slot wraps instead */
+.workspace-topbar > :not(.workspace-topbar-slot) { flex-shrink: 0; white-space: nowrap; }
+/* The slot's trail, chips and actions are bar items, so at narrow widths only the actions wrap to a second line. */
+.workspace-topbar-slot { display: contents; }
+/* ⌘K never wraps onto a line of its own: the actions reserve its 38px + gap and ⌘K pulls back into that space. */
+.workspace-topbar > :last-child { width: 38px; margin-left: auto; }
+.workspace-topbar:has(.workspace-topbar-actions) > :last-child { margin-left: calc(-38px - var(--space-3)); }
+.workspace-topbar span[aria-hidden="true"] { color: var(--text-muted); }
+/* nowrap: the summary is a short count line; actions wrap below it */
+.workspace-topbar-slot > p { white-space: nowrap; color: var(--text-muted); font-size: var(--type-secondary); }
+.workspace-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; margin-right: calc(38px + var(--space-3)); max-width: calc(100% - 38px - var(--space-3)); }
+.welcome { max-width: 700px; margin-top: 15vh; }
+.welcome h2 { margin: var(--space-6) 0; font-size: var(--type-document); font-weight: 400; }
+.welcome p { color: var(--text-muted); }
+.quit-freeze-notice { position: fixed; inset: 0 0 auto; z-index: 10000; padding: var(--space-4) var(--space-6); border-bottom: 2px solid var(--warning); background: var(--surface-panel); color: var(--text); font-size: var(--type-body); }
+
+/* Ticket list */
+/* Fixed ticket-list header: the breadcrumb bar and the query row stay while stages scroll. */
+/* The padding is the style guide's --space-6 gap below the bar; it stays inside the pinned header so rows never show through it. */
+.ticket-workspace { padding-top: var(--space-6); }
+.ticket-list-header { position: sticky; top: var(--workspace-topbar-height, 52px); z-index: 5; background: var(--surface-base); }
+.project-page header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-6) 0 var(--space-4); }
+.project-page h2 { font-size: var(--type-page); font-weight: 600; line-height: 24px; }
+.ticket-query { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); margin: 0 calc(-1 * var(--space-6)); padding: 0 var(--space-6) var(--space-4); border-bottom: 1px solid var(--border); }
+.query-search { position: relative; display: flex; align-items: center; }
+.query-search input { width: 192px; padding-right: var(--space-8); }
+.query-search kbd { position: absolute; right: var(--space-2); pointer-events: none; }
+.ticket-query select { max-width: 180px; }
+.ticket-query .query-sort { margin-left: auto; }
+.stage-list { margin: 0 calc(-1 * var(--space-6)); }
+.stage-list.dragging { user-select: none; cursor: grabbing; }
+.stage-list.dragging .ticket-row { cursor: grabbing; }
+.drag-count { position: fixed; bottom: var(--space-6); left: 50%; z-index: 10; transform: translateX(-50%); font-variant-numeric: tabular-nums; pointer-events: none; }
+.stage-group.drop-eligible { background: var(--tint-neutral); }
+.stage-group.drop-active { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface-panel); }
+.stage-group-controls { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-6) var(--space-2); }
+.stage-heading { flex: 1; gap: var(--space-2); }
+.stage-heading h3 { color: var(--text); font-size: var(--type-secondary); font-weight: 500; }
+.stage-chevron.collapsed { transform: rotate(-90deg); }
+.stage-count, .ticket-labels, .subticket-count, .ticket-context, .ticket-metadata { color: var(--text-muted); font-size: var(--type-meta); }
+.ticket-row { padding-inline: var(--space-6); }
+.ticket-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+/* nowrap: ticket refs are short project-prefixed numbers */
+.ticket-ref { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--type-meta); white-space: nowrap; }
+.ticket-row > .ticket-ref { width: 56px; flex-shrink: 0; }
+.project-link-copy small, .stage-count, .ticket-ref, .subticket-count { font-variant-numeric: tabular-nums; }
+.ticket-context { margin-left: auto; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-row-tail { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+.subticket-count { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ticket-labels:empty { display: none; }
+/* Families add only quiet context; rows retain the existing compact ticket interaction. */
+.ticket-family { min-width: 0; margin: var(--space-1) var(--space-4) var(--space-2); padding: var(--space-1) 0; background: var(--tint-neutral); }
+.ticket-family .ticket-row { padding-inline: var(--space-2); }
+.ticket-family-context { min-width: 0; display: flex; gap: var(--space-2); align-items: baseline; padding: var(--space-1) var(--space-2); color: var(--text-muted); font-size: var(--type-meta); }
+.ticket-family-context > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-family-children { min-width: 0; margin-left: var(--space-3); padding-left: var(--space-1); }
+.ticket-family-children > .ticket-family { margin-inline: 0; background: none; }
+/* Bound visual indentation, not the nested ancestry structure. */
+.ticket-family .ticket-family .ticket-family .ticket-family-children { margin-left: 0; padding-left: 0; }
+.ticket-message { margin: var(--space-6) 0; }
+.ticket-message.empty-state { display: grid; justify-items: start; gap: var(--space-2); }
+.ticket-stale, .project-page > .callout { margin: var(--space-3) 0; }
+/* Bulk selection: a 32px checkbox gutter at the list's left edge; rows and families shift 8px into it.
+   A row's checkbox shows on hover or focus, and every row's once anything is checked. */
+.stage-list.bulk-selectable { position: relative; }
+.ticket-row-select { display: flex; align-items: center; min-width: 0; }
+.ticket-row-select > .ticket-row { flex: 1; min-width: 0; }
+.ticket-row-check { position: absolute; left: 0; display: grid; place-items: center; width: var(--space-8); opacity: 0; }
+.bulk-selectable .stage-group-controls { padding-left: var(--space-8); }
+:is(.ticket-row-select, .stage-group-controls):is(:hover, :focus-within) > .ticket-row-check, .bulk-selecting .ticket-row-check { opacity: 1; }
+.bulk-selectable > .stage-group > .ticket-row-select > .ticket-row { padding-left: var(--space-8); }
+.bulk-selectable > .stage-group > .ticket-family { margin-left: calc(var(--space-4) + var(--space-2)); }
+.bulk-count { color: var(--text-muted); font-size: var(--type-secondary); font-variant-numeric: tabular-nums; }
+.bulk-reason { max-width: 280px; color: var(--warning); font-size: var(--type-meta); }
+.bulk-label-item { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-3); cursor: pointer; }
+.bulk-label-item > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-label-count, .bulk-label-empty { color: var(--text-muted); font-size: var(--type-meta); font-variant-numeric: tabular-nums; }
+.bulk-label-empty { padding: var(--space-2) var(--space-3); }
+
+/* Ticket details: a full-width document column beside a sticky 384px sidebar of properties, relationships and attachments. */
+.ticket-page { position: relative; padding-top: var(--space-6); }
+.ticket-editor { display: grid; grid-template-columns: minmax(0, 1fr) 384px; grid-template-rows: auto auto 1fr; gap: var(--space-6) var(--space-10); align-items: start; }
+.ticket-editor > * { grid-column: 1; }
+.ticket-main, .ticket-sidebar { min-width: 0; display: grid; align-content: start; gap: var(--space-6); }
+/* The sidebar starts on the title's row and spans the rest; the 1fr row absorbs its height. Its cap leaves room for the workspace's bottom padding, so a sidebar taller than the main column never scrolls the page under the bar. */
+.ticket-editor > .ticket-sidebar { --sidebar-top: calc(var(--workspace-topbar-height, 52px) + var(--space-6)); grid-column: 2; grid-row: 1 / span 3; position: sticky; top: var(--sidebar-top); max-height: calc(100vh / var(--interface-scale, 1) - var(--sidebar-top) - var(--space-10)); overflow-y: auto; scrollbar-gutter: stable; padding-inline-start: var(--space-6); border-inline-start: 1px solid var(--border); }
+/* Ancestor crumbs shrink to an ellipsis first; chips and ⌘K then wrap to a second bar line. */
+/* nowrap: per spec in-bar chips and actions stay whole; the bar wraps them to a second line instead */
+.workspace-topbar-slot > :is(.chip, .quiet-action) { white-space: nowrap; }
+.ticket-trail { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 0; min-width: 4ch; max-width: max-content; overflow: hidden; }
+.ticket-trail:empty { display: none; }
+.ticket-trail > * { flex-shrink: 0; }
+.ticket-trail > .ticket-crumb { flex-shrink: 1; min-width: 1ch; max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-trail > button:focus-visible { outline-offset: -2px; } /* the trail clips outside rings */
+.ticket-trail > .ticket-crumb-more { padding-inline: var(--space-2); }
+.ticket-crumb-current { color: var(--text); }
+.ticket-title-heading { line-height: 1.35; }
+.ticket-title-input, .ticket-title { width: 100%; font-size: var(--type-document); font-weight: 400; line-height: 1.35; }
+.ticket-title-input { padding: 0 0 var(--space-1); border-bottom: 1px solid transparent; }
+.ticket-title-input:hover:not(:disabled) { border-bottom-color: var(--border); }
+.ticket-relationships, .dependencies { min-width: 0; display: grid; align-content: start; gap: var(--space-6); }
+.ticket-properties { min-width: 0; align-self: start; }
+.ticket-edit-fields, .ticket-label-property { font-size: var(--type-secondary); }
+.ticket-property-row, .ticket-label-property { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--space-2); min-height: 46px; align-items: center; border-bottom: 1px solid var(--border); }
+.ticket-property-row label, .ticket-label-property > span { color: var(--text-muted); }
+.ticket-label-property { align-items: baseline; }
+.ticket-label-property > span { padding: var(--space-3) 0; }
+.label-chooser summary { list-style: none; }
+.label-chooser summary::-webkit-details-marker { display: none; }
+.label-chooser fieldset { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; }
+.label-chooser label { display: inline-flex; align-items: center; gap: var(--space-1); }
+.label-validation { width: 100%; }
+.description-editor { min-width: 0; min-height: 227px; }
+.description-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-muted); font-size: var(--type-meta); }
+.description-editor textarea { display: block; min-height: 195px; margin-top: var(--space-2); }
+.markdown-preview { line-height: 1.8; overflow-wrap: anywhere; }
+.description-editor [role="tabpanel"] + [role="tabpanel"] { min-height: 208px; padding-top: var(--space-2); }
+.markdown-preview > :first-child { margin-top: 0; }
+.markdown-preview > :last-child { margin-bottom: 0; }
+.markdown-preview p { margin-bottom: var(--space-3); }
+.markdown-preview ul, .markdown-preview ol { padding-left: var(--space-6); list-style: revert; }
+.markdown-preview a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.markdown-preview pre { overflow-x: auto; padding: var(--space-3); background: var(--surface-sunken); }
+.markdown-preview :not(pre) > code { padding: 2px var(--space-1); background: var(--surface-raised); }
+.dependency-column, .subtickets { min-width: 0; display: grid; gap: var(--space-2); }
+.relationship-list { display: grid; }
+.dependency-advisory { color: var(--text-muted); font-size: var(--type-meta); }
+.detail-section-heading { display: flex; align-items: center; gap: var(--space-2); }
+.detail-section-heading h3 { font-size: var(--type-secondary); font-weight: 500; }
+.detail-section-heading h3 span { margin-left: var(--space-1); color: var(--text-muted); }
+.detail-section-heading > .quiet-action { margin-left: auto; }
+.dependency-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--type-secondary); }
+.relationship-link { flex: 1; min-width: 0; }
+.relationship-link > span:last-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dependency-add { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.dependency-add select { flex: 1; max-width: 100%; }
+.subticket-sort { position: relative; margin-left: auto; }
+.subticket-sort + .quiet-action { margin-left: var(--space-1); }
+.subticket-sort > div { position: absolute; z-index: 4; top: 100%; right: 0; display: flex; gap: var(--space-2); padding: var(--space-2); }
+.subticket-sort select { max-width: 140px; }
+.subticket-tree { display: grid; }
+.subticket-tree .subticket-tree { margin-left: var(--space-3); padding-left: var(--space-1); border-left: 1px solid var(--border); }
+.subticket-tree li { min-width: 0; }
+.subticket-tree .relationship-link { font-size: var(--type-secondary); }
+.subticket-tree .chip { margin-left: auto; }
+.ticket-save-strip { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--border); background: var(--surface-base); }
+.save-strip-state { margin-right: auto; color: var(--text-muted); font-size: var(--type-meta); }
+.ticket-edit-actions { display: flex; align-items: center; gap: var(--space-4); }
+.ticket-editor :is(input, select, button, textarea, summary) { scroll-margin-bottom: 80px; }
+.edit-state { color: var(--text-muted); font-size: var(--type-secondary); }
+.edit-state.saved { color: var(--success); }
+.ticket-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticket-fields > div { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+.ticket-fields dt { color: var(--text-muted); font-size: var(--type-meta); }
+.conflict-review dl div { display: grid; grid-template-columns: 100px 1fr; gap: var(--space-3); padding: var(--space-1) 0; }
+.conflict-review dd { overflow-wrap: anywhere; }
+.trash-action { display: grid; justify-items: start; gap: var(--space-2); }
+.trash-action ul { padding-left: var(--space-4); }
+
+/* Ticket drop, attachments and comments */
+.ticket-drop-overlay { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: var(--radius-surface); background: var(--scrim); pointer-events: none; }
+.ticket-drop-overlay-card { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-6); border: 1px solid var(--accent); border-radius: var(--radius-surface); background: var(--surface-panel); text-align: center; }
+.ticket-drop-overlay-card strong { font-size: var(--type-section); }
+.ticket-drop-overlay-card span { color: var(--text-muted); font-size: var(--type-secondary); }
+.ticket-attachments { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.attachment-errors ul { padding-left: var(--space-4); }
+.attachment-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.attachment-open { flex: 1; min-width: 0; flex-wrap: wrap; }
+.ticket-sidebar .attachment-open { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); }
+.ticket-sidebar .attachment-open > :is(.attachment-thumbnail, .attachment-icon) { grid-row: span 2; }
+.attachment-thumbnail { width: 32px; height: 32px; flex: none; object-fit: cover; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-panel); }
+.attachment-icon { flex: none; color: var(--text-muted); }
+.attachment-name { font-weight: 500; word-break: break-word; }
+.attachment-meta { color: var(--text-muted); font-size: var(--type-secondary); }
+.ticket-comments { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+.ticket-comments > :is(.detail-section-heading, .field, .comment-list, .callout) { justify-self: stretch; }
+.comment-list > li { padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+.comment-list header { color: var(--text-muted); font-size: var(--type-secondary); }
+.comment-editor { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.comment-editor > :not(button) { flex-basis: 100%; }
+.comment-list .quiet-action { margin-right: var(--space-2); }
+
+/* The attachment viewer is the one full-screen exception. */
+.attachment-viewer-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: stretch; justify-content: stretch; padding: var(--space-6); background: var(--scrim); }
+.attachment-viewer { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-base); box-shadow: var(--shadow-overlay); }
+.attachment-viewer-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); background: var(--surface-panel); }
+.attachment-viewer-title { min-width: 0; }
+.attachment-viewer-title h2 { font-size: var(--type-section); font-weight: 600; word-break: break-word; }
+.attachment-viewer-meta { color: var(--text-muted); font-size: var(--type-secondary); }
+.attachment-viewer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.attachment-viewer-banner { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); background: var(--tint-danger); color: var(--danger); }
+.attachment-viewer-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-6); overflow: auto; }
+.attachment-viewer-image, .attachment-viewer-video, .attachment-viewer-pdf { border-radius: var(--radius-control); }
+.attachment-viewer-image { max-width: 100%; max-height: 100%; object-fit: contain; }
+.attachment-viewer-video { max-width: 100%; max-height: 100%; background: var(--surface-sunken); }
+.attachment-viewer-audio-wrap { width: min(520px, 100%); display: flex; justify-content: center; padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-panel); }
+.attachment-viewer-audio { width: 100%; }
+.attachment-viewer-pdf { width: 100%; height: 100%; background: var(--surface-document); }
+.attachment-viewer-text-wrap { width: 100%; max-width: 960px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: var(--space-3); }
+.attachment-viewer-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-panel); color: var(--text-muted); }
+.attachment-viewer-text { padding: var(--space-4); overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-panel); font-family: var(--font-mono); font-size: var(--type-secondary); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.attachment-viewer-markdown { padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-panel); }
+.attachment-viewer-fallback { width: 100%; max-width: 460px; padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-panel); }
+.attachment-viewer-fallback p { margin-bottom: var(--space-3); color: var(--text-muted); }
+.attachment-viewer-fallback .attachment-viewer-error { color: var(--danger); font-weight: 500; }
+.attachment-viewer-details { display: grid; gap: var(--space-2); }
+.attachment-viewer-details > div { display: flex; justify-content: space-between; gap: var(--space-4); }
+.attachment-viewer-details dt { color: var(--text-muted); }
+.attachment-viewer-details dd { font-weight: 500; text-align: right; word-break: break-word; }
+
+/* Project settings and labels */
+.settings-page { max-width: 800px; }
+.settings-page h3 { font-size: var(--type-section); font-weight: 600; }
+.settings-description { display: block; color: var(--text-muted); font-size: var(--type-secondary); overflow-wrap: anywhere; }
+.repository-settings { display: grid; gap: var(--space-4); margin-bottom: var(--space-2); }
+.repository-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+.repository-input-row input { font-family: var(--font-mono); }
+.repository-footer, .settings-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+.repository-footer { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.repository-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.settings-row { padding: var(--space-6) 0; }
+.settings-page > .settings-row { border-top: 1px solid var(--border); }
+.settings-row .settings-description, .repository-settings h3 + p { margin-top: var(--space-1); }
+.project-archive-action { display: grid; gap: var(--space-2); }
+.project-archive-action > button { justify-self: end; }
+.project-archive-action:has(.callout) { flex-basis: 100%; }
+.archived-project-banner { margin-top: var(--space-6); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
+.archived-project-banner h4 { margin-bottom: var(--space-1); font-size: var(--type-secondary); }
+.archived-project-banner > div:first-child { display: grid; gap: var(--space-1); }
+.archived-project-banner > div > span { color: var(--text-muted); font-size: var(--type-meta); }
+
+/* Dialogs and the command palette */
+.dialog-body { position: relative; display: grid; gap: var(--space-4); }
+.dialog-close { position: absolute; top: 0; right: 0; }
+.dialog form { display: grid; gap: var(--space-4); }
+.dialog textarea { min-height: 110px; }
+.ticket-dialog { min-height: min(376px, calc(100vh - 2 * var(--space-6))); }
+.ticket-dialog h2 { min-height: var(--control-height); display: flex; align-items: center; }
+.capture-project, .capture-helper { color: var(--text-muted); }
+.capture-helper { font-size: var(--type-meta); }
+.capture-more .field { margin-top: var(--space-4); }
+.capture-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
+.capture-more[open], .capture-footer > .callout { grid-column: 1 / -1; }
+.capture-footer .dialog-actions { grid-column: 2; }
+.group-launch-fields { overflow-wrap: anywhere; }
+.group-launch-options { display: grid; max-height: 40vh; overflow-y: auto; }
+.command-palette { display: flex; flex-direction: column; width: 80vw; max-width: none; height: 80vh; max-height: none; overflow: hidden; }
+.command-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-template-areas: 'projects tickets actions' 'modules tickets work-groups'; gap: var(--space-4); }
+.command-projects { grid-area: projects; }
+.command-modules { grid-area: modules; }
+.command-tickets { grid-area: tickets; }
+.command-actions { grid-area: actions; }
+.command-work-groups { grid-area: work-groups; }
+/* A side column holding one section gives it the full height; a lone section takes the whole grid. */
+.command-grid:not(:has(.command-work-groups)) .command-actions { grid-row: 1 / -1; }
+.command-grid:has(> .command-section:only-child) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.command-grid > .command-section:only-child { grid-area: auto; }
+.command-section { display: flex; flex-direction: column; min-height: 0; }
+.command-results { flex: 1; min-height: 0; overflow-y: auto; }
+.command-results button { justify-content: space-between; align-items: baseline; gap: var(--space-4); }
+.command-results button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.command-empty { margin: 0; padding: var(--space-2) var(--space-3); }
+.command-results small { flex: none; }
+.command-results small:not(.attention-label) { color: var(--text-muted); font-size: var(--type-meta); }
+.command-hint { padding-top: var(--space-3); border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--type-meta); }
+.command-hint kbd { margin: 0 var(--space-1) 0 var(--space-2); }
+
+@media (min-width: 1500px) { .ticket-context { max-width: 230px; } }
+/* Container query, not media: interface zoom grows the sidebar but not the window width. 648px = a 900px window - 204px rail - 2 x 24px workspace padding. */
+@container (max-width: 648px) {
+  .ticket-editor { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ticket-editor > .ticket-sidebar { grid-column: 1; grid-row: auto; position: static; max-height: none; overflow: visible; padding-inline-start: 0; border-inline-start: 0; }
+}
+@media (max-width: 900px) {
+  .ticket-save-strip { flex-wrap: wrap; }
+  .ticket-query .query-sort { margin-left: 0; }
+  .ticket-row { flex-wrap: wrap; }
+  .ticket-row strong { flex: 1; }
+  .ticket-row-tail { max-width: 100%; flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .project-rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .project-navigation { display: flex; flex-wrap: wrap; }
+  .project-navigation > span { width: 100%; }
+  .workspace { padding: 0 var(--space-4) var(--space-6); }
+  .workspace-topbar, .ticket-query, .stage-list { margin-inline: calc(-1 * var(--space-4)); }
+  .project-page header { flex-wrap: wrap; }
+  .archived-project-banner { grid-template-columns: 1fr; }
+  /* Rail and padding shrink here, so the container exceeds 648px up to a 700px window; repeat the stack. */
+  .ticket-editor { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ticket-editor > .ticket-sidebar { grid-column: 1; grid-row: auto; position: static; max-height: none; overflow: visible; padding-inline-start: 0; border-inline-start: 0; }
+}
+@media (max-width: 480px) {
+  .settings-page > .settings-row { flex-direction: column; align-items: flex-start; }
+}

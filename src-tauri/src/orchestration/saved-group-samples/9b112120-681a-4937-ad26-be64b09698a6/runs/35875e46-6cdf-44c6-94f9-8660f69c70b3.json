@@ -1,0 +1,186 @@
+{
+ "snapshot": {
+  "resume_command": null,
+  "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3",
+  "ticket_ref": "RT-3",
+  "workspace": {
+   "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3",
+   "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3",
+   "commit": "e709e6902f31867a9ce198e322a41ed656f5b967"
+  },
+  "profile": {
+   "label": "Review",
+   "configured": {
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null
+   },
+   "model": "scripted/model",
+   "reasoning": "low",
+   "supported_reasoning": [
+    "off",
+    "low",
+    "high"
+   ],
+   "problems": []
+  },
+  "context": "Step: Review\nTicket: RT-3\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-3` and its comments with `forge ticket comment list RT-3`.\n\nWorktree: /sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3\nBranch: forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt the third.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+  "result": {
+   "final_prose": null,
+   "observed_git": {
+    "base": "e709e6902f31867a9ce198e322a41ed656f5b967",
+    "head": "e709e6902f31867a9ce198e322a41ed656f5b967",
+    "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3",
+    "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3"
+   },
+   "problems": [],
+   "missing_report": false,
+   "candidate_ready": true
+  },
+  "report_history": [
+   {
+    "received_valid": true,
+    "tool_call_id": "report-initial",
+    "assignment_id": "35875e46-6cdf-44c6-94f9-8660f69c70b3",
+    "input_revision": 0,
+    "work_generation": 1,
+    "report": {
+     "outcome": "approved",
+     "summary": "Fine."
+    },
+    "invalidated": null
+   }
+  ],
+  "integration": null,
+  "activity": "outcome integrated",
+  "input": "accounted",
+  "input_revision": 0,
+  "steering_messages": [],
+  "settled": true,
+  "root": "exited",
+  "input_open": false,
+  "clear_queue_acknowledged": false,
+  "abort_acknowledged": false,
+  "conversation": [
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:0",
+    "kind": "submitted_input",
+    "origin": "forge",
+    "text": "Step: Review\nTicket: RT-3\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-3` and its comments with `forge ticket comment list RT-3`.\n\nWorktree: /sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3\nBranch: forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt the third.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Step: Review\nTicket: RT-3\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-3` and its comments with `forge ticket comment list RT-3`.\n\nWorktree: /sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3\nBranch: forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt the third.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n"
+     }
+    ],
+    "completed": false,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:1",
+    "kind": "acknowledgement",
+    "origin": null,
+    "text": "scripted ack initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:2",
+    "kind": "turn_started",
+    "origin": null,
+    "text": "turn_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:3",
+    "kind": "message_started",
+    "origin": null,
+    "text": "message_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:4",
+    "kind": "assistant",
+    "origin": null,
+    "text": "",
+    "blocks": [
+     {
+      "type": "toolCall",
+      "id": "report-initial",
+      "name": "forge_report_result",
+      "arguments": "{\"outcome\":\"approved\",\"summary\":\"Fine.\"}",
+      "status": "success",
+      "output": "",
+      "error": null
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:5",
+    "kind": "tool_started",
+    "origin": null,
+    "text": "scripted tool report-initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:6",
+    "kind": "tool_ended",
+    "origin": null,
+    "text": "scripted tool report-initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:7",
+    "kind": "turn_ended",
+    "origin": null,
+    "text": "turn_ended: completed",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3:8",
+    "kind": "acknowledgement",
+    "origin": null,
+    "text": "scripted ack state-1",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   }
+  ],
+  "attention": [],
+  "warnings": [
+   "Managed agent root exited; descendant cleanup is not verified. Background writers may survive."
+  ]
+ },
+ "step": {
+  "part": "ticket",
+  "step": "Review",
+  "role": "reviewer",
+  "target": null,
+  "run": 1,
+  "merger": false,
+  "replaced": false
+ },
+ "session_id": "third-reviewer",
+ "process": {
+  "id": 28098,
+  "started": [
+   1798473487,
+   602906
+  ]
+ },
+ "suspended": false,
+ "run_messages_start": 0
+}
