@@ -115,19 +115,17 @@ On Apple Silicon macOS 27.0, build and verify the ad-hoc-signed app and DMG with
 npm run release:macos
 ```
 
-To build Forge Dev from the current source instead, build its CLI first, because
-the app bundles whichever one was built last:
+To build the current source and install it as Forge Dev, or update it, with its
+CLI linked at `~/.local/bin/forge`:
 
 ```sh
-cargo build --locked --release --target aarch64-apple-darwin -p forge-cli
-npm run tauri build -- --target aarch64-apple-darwin
+npm run install:dev
 ```
 
 The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
-runs host checks against the actual artifacts. See [installation and manual
-update instructions](docs/installation.md) for the canonical user-level path,
-non-destructive PATH setup, agent-launcher environment, relocation repair, and
-whole-bundle update procedure.
+runs host checks against the actual artifacts. See the
+[installation guide](docs/installation.md) for what the developer install changes
+and for PATH setup.
 
 Visual acceptance uses browser captures and comparisons. The macOS GUI suite
 and its release gates are retired. See the [verification policy](docs/testing/verification-policy.md)

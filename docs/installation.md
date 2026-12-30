@@ -1,33 +1,39 @@
 # Install Forge on macOS
 
-Forge's first release supports Apple Silicon and macOS 27.0 or newer. The DMG,
-app, and CLI are one owner-only, locally built release unit. It is ad-hoc
-signed, not Developer ID signed or notarized.
+Forge supports Apple Silicon and macOS 27.0 or newer. There is no release to
+install yet. Forge Dev, the developer build, is built from source and installed in
+your own Applications folder. It works without the release signing certificate.
 
-## Install
+## Install or update Forge Dev
 
-1. Quit any running Forge copy.
-2. Copy `Forge.app` from the DMG to exactly `~/Applications/Forge.app`.
-3. Run the bundled setup tool manually:
+Install the [build requirements](#build-and-runtime-requirements), run `npm install`
+in the repository, quit Forge Dev, let running `forge` commands finish, then run:
 
-   ```sh
-   ~/Applications/Forge.app/Contents/Resources/setup-forge-cli
-   ```
-
-The tool creates this fixed symbolic link:
-
-```text
-~/.local/bin/forge -> ~/Applications/Forge.app/Contents/MacOS/forge
+```sh
+npm run install:dev
 ```
 
-Re-running setup with that exact link is harmless. Setup refuses to replace any
-other file, directory, or symbolic link, including an unrelated broken link.
-It does not open Forge data or edit shell profiles.
+It builds the current source, installs `~/Applications/Forge Dev.app` and links its
+CLI:
 
-The CLI can always be run by its absolute bundled path. To use `forge` by name,
-add `$HOME/.local/bin` to the environment used by both interactive shells and
-agent launchers. For example, an interactive zsh may contain this explicit
-user-managed line:
+```text
+~/.local/bin/forge -> ~/Applications/Forge Dev.app/Contents/MacOS/forge
+```
+
+Run it again to update. After pulling new source, run `npm install` first.
+
+- It stops before changing anything while Forge Dev is open. An open release does
+  not matter.
+- The first run also removes the earlier hand-copied `~/Applications/Forge.app` and
+  replaces its CLI link. That app has to be closed too.
+- Any other app, file or link in the way is left alone and named.
+- If it fails part way, the previous app or the new one is still installed. Run it
+  again to finish.
+- It never opens or changes Forge's data.
+
+At the end it checks which `forge` a login shell runs. If that is not Forge Dev, it
+names the one it found and the PATH change to make. It never edits shell files. The
+change is this line, after every other PATH change in your shell startup file:
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
@@ -94,29 +100,13 @@ Keep external writers out of managed worktrees while Forge owns them. Forge
 rechecks Git ownership and filesystem metadata before non-forced removal, but
 these observations are not a filesystem lock against a write after the last check.
 
-## Fixed location and repair
+## Fixed location and data
 
-Moving or renaming the app is unsupported. The PATH link deliberately continues
-to target the canonical location and will break after a move. Return the whole
-app to `~/Applications/Forge.app`; do not copy out the CLI, rewrite the link to
-another app copy, or rely on automatic discovery.
+Do not move or rename Forge Dev: the CLI link points at its fixed location. If it was
+moved, run the install again. Never replace the app or the CLI inside it separately.
 
-## Manual update
-
-1. Stop starting new agent commands.
-2. Let every running CLI command finish.
-3. Quit Forge desktop.
-4. Replace the complete `Forge.app` bundle at the canonical location. Never
-   replace the desktop or CLI executable independently.
-5. Verify `forge version` matches the app's release and build in Finder's Get
-   Info (or `Info.plist`) and verify `command -v forge` resolves to
-   `~/.local/bin/forge` before resuming use.
-
-If replacement is interrupted, reinstall the **complete bundle** before using
-either executable. Do not assemble a mixed release from individual files.
-
-Forge data remains at `~/Library/Application Support/dev.danieljosef.forge/forge.sqlite3` and
-is not selected by the app location. Setup never accesses it.
+Forge Dev's data is in `~/Library/Application Support/Forge`. A release keeps its own
+in `~/Library/Application Support/dev.danieljosef.forge`.
 
 ### Work Groups workflow upgrades
 
@@ -184,42 +174,16 @@ To go back to the copy, which loses every change made since the upgrade:
 4. Open Forge and check your tickets. Then delete `replaced-database` when you
    no longer need it.
 
-## Manual removal and reinstall
+## Remove Forge Dev
 
-1. Quit Forge and let every running CLI command finish.
-2. Remove `~/Applications/Forge.app`.
-3. Remove `~/.local/bin/forge` only if it is Forge's link to
-   `~/Applications/Forge.app/Contents/MacOS/forge`.
+1. Quit Forge Dev and let every running CLI command finish.
+2. Remove `~/Applications/Forge Dev.app`.
+3. Remove `~/.local/bin/forge` only if it is the link to
+   `~/Applications/Forge Dev.app/Contents/MacOS/forge`.
 
-Do not remove `~/Library/Application Support/dev.danieljosef.forge`, the developer
-build's `~/Library/Application Support/Forge` or WebKit's Forge website
-data when removing the application. Those locations hold domain data and local
-navigation preferences. Reinstall the complete compatible app bundle and run
-its setup tool again; the retained store and preferences are then available to
-the paired desktop and CLI. Complete erasure is a separate, explicit manual
-operation and is never part of setup, update, or application removal.
-
-## Isolated release install verification
-
-FG-86's destructive canonical-path acceptance harness must run only in a fresh,
-disposable macOS 27.0 Apple Silicon account. It verifies non-GUI installation and
-CLI behavior; no exclusive GUI session is required:
-
-```sh
-export FORGE_RELEASE_TEST_ACCOUNT=1
-npm run test:release-install -- /exact/path/to/Forge.dmg
-```
-
-The harness refuses an existing canonical app, Forge PATH link, datastore, or
-WebKit preferences. It retains artifact identity, command resolution, offline
-CLI checks, before/after file inventories, request replay, migration, replacement,
-removal, and reinstall results under `target/fg86-evidence/`. The project seed
-uses shared core and subsequent data assertions use the packaged CLI. File
-inventories do not verify native rendering or rendered preference persistence;
-those GUI checks are retired under [current verification policy](testing/verification-policy.md).
-The missing distinct predecessor artifact still produces a nonzero, inconclusive
-result, not release acceptance. The harness never installs tools or changes
-permissions/TCC settings.
+Do not remove `~/Library/Application Support/Forge`: it holds your tickets, and
+installing again finds them there. Deleting them is a separate, explicit step that no
+install, update or removal does for you.
 
 ## Build and runtime requirements
 
