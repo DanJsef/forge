@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+
+app="$HOME/Applications/Forge.app"
+target="$app/Contents/MacOS/forge"
+bin_dir="$HOME/.local/bin"
+destination="$bin_dir/forge"
+
+if [ ! -x "$target" ]; then
+  printf 'Forge CLI setup: expected an executable at %s.\n' "$target" >&2
+  printf 'Copy Forge.app to %s before running setup.\n' "$app" >&2
+  exit 1
+fi
+
+if [ -L "$destination" ]; then
+  existing=$(readlink "$destination")
+  if [ "$existing" = "$target" ]; then
+    printf 'Forge CLI is already linked at %s.\n' "$destination"
+    exit 0
+  fi
+  printf 'Forge CLI setup: refusing to replace existing link %s -> %s.\n' "$destination" "$existing" >&2
+  exit 1
+fi
+
+if [ -e "$destination" ]; then
+  printf 'Forge CLI setup: refusing to replace existing path %s.\n' "$destination" >&2
+  exit 1
+fi
+
+mkdir -p "$bin_dir"
+if ! ln -s "$target" "$destination"; then
+  printf 'Forge CLI setup: could not create %s; nothing was replaced.\n' "$destination" >&2
+  exit 1
+fi
+
+printf 'Linked %s -> %s\n' "$destination" "$target"
+printf 'Add %s to PATH for interactive shells and agent launchers.\n' "$bin_dir"

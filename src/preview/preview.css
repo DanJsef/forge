@@ -1,0 +1,17 @@
+/* Preview-only chrome; never part of the production stylesheet. */
+.preview-controls {
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  z-index: 30; /* below Git sheets (40) and menus (50) */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface-panel);
+  color: var(--text-muted);
+  font-size: var(--type-meta);
+  opacity: 0.85;
+}

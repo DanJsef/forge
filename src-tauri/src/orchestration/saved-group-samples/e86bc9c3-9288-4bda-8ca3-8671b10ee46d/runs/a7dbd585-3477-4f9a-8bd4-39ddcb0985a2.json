@@ -1,0 +1,171 @@
+{
+ "snapshot": {
+  "resume_command": null,
+  "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2",
+  "ticket_ref": "RT-2",
+  "workspace": {
+   "reference": "refs/heads/forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-2",
+   "path": "/sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-2",
+   "commit": "2ae4d319a8efd8d9bab3e69fe402e89829a68c1f"
+  },
+  "profile": {
+   "label": "Review",
+   "configured": {
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null
+   },
+   "model": "scripted/model",
+   "reasoning": "low",
+   "supported_reasoning": [
+    "off",
+    "low",
+    "high"
+   ],
+   "problems": []
+  },
+  "context": "Step: Review\nTicket: RT-2\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-2` and its comments with `forge ticket comment list RT-2`.\n\nWorktree: /sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-2\nBranch: forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-2\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+  "result": null,
+  "report_history": [],
+  "integration": null,
+  "activity": "root exited",
+  "input": "submitted",
+  "input_revision": 1,
+  "steering_messages": [
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:7",
+    "revision": 1,
+    "text": "Look at the edge cases too.",
+    "state": "submitted",
+    "consumed": false
+   }
+  ],
+  "settled": false,
+  "root": "exited",
+  "input_open": false,
+  "clear_queue_acknowledged": false,
+  "abort_acknowledged": false,
+  "conversation": [
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:0",
+    "kind": "submitted_input",
+    "origin": "forge",
+    "text": "Step: Review\nTicket: RT-2\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-2` and its comments with `forge ticket comment list RT-2`.\n\nWorktree: /sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-2\nBranch: forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-2\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Step: Review\nTicket: RT-2\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-2` and its comments with `forge ticket comment list RT-2`.\n\nWorktree: /sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-2\nBranch: forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-2\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n"
+     }
+    ],
+    "completed": false,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:1",
+    "kind": "acknowledgement",
+    "origin": null,
+    "text": "scripted ack initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:2",
+    "kind": "turn_started",
+    "origin": null,
+    "text": "turn_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:3",
+    "kind": "message_started",
+    "origin": null,
+    "text": "message_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:4",
+    "kind": "assistant",
+    "origin": null,
+    "text": "Working on it.",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Working on it."
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:5",
+    "kind": "assistant",
+    "origin": null,
+    "text": "",
+    "blocks": [
+     {
+      "type": "toolCall",
+      "id": "build",
+      "name": "Bash",
+      "arguments": "{\"command\":\"make\"}",
+      "status": "running",
+      "output": "",
+      "error": null
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:6",
+    "kind": "tool_started",
+    "origin": null,
+    "text": "scripted tool build",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "a7dbd585-3477-4f9a-8bd4-39ddcb0985a2:7",
+    "kind": "submitted_input",
+    "origin": "operator",
+    "text": "Look at the edge cases too.",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Look at the edge cases too."
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   }
+  ],
+  "attention": [],
+  "warnings": [
+   "Managed agent root exited; descendant cleanup is not verified. Background writers may survive."
+  ]
+ },
+ "step": {
+  "part": "ticket",
+  "step": "Review",
+  "role": "reviewer",
+  "target": null,
+  "run": 1,
+  "merger": false,
+  "replaced": false
+ },
+ "session_id": "reviewer",
+ "process": {
+  "id": 28098,
+  "started": [
+   1798473487,
+   602906
+  ]
+ },
+ "suspended": false,
+ "run_messages_start": 0
+}

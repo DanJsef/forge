@@ -1,0 +1,491 @@
+{
+ "format": 1,
+ "snapshot": {
+  "workflow_id": "a7c25b7a-1b93-4c8c-9ee7-8742b47dce1a",
+  "workflow_name": "Standard",
+  "workflow_lanes": [
+   {
+    "part": "ticket",
+    "ticket_ref": "RT-2",
+    "step": "Review"
+   },
+   {
+    "part": "ticket",
+    "ticket_ref": "RT-3",
+    "step": null
+   }
+  ],
+  "source_group_id": null,
+  "started_at": "2026-12-28T15:58:08.310152Z",
+  "ended_at": null,
+  "idle_since": null,
+  "integration_slot": null,
+  "integrated": [
+   {
+    "ticket_ref": "RT-3",
+    "assignment_id": "35875e46-6cdf-44c6-94f9-8660f69c70b3",
+    "base": "088c2a437eaa97d00f9654be5f0de981042c0593",
+    "head": "e709e6902f31867a9ce198e322a41ed656f5b967",
+    "no_change": false
+   }
+  ],
+  "native_cleanup_pending": false,
+  "finishing_cleanup": false,
+  "revision": 93,
+  "id": "9b112120-681a-4937-ad26-be64b09698a6",
+  "preparation_id": "ceeb7fe5-f9b0-4c0c-987b-367e4280639d",
+  "status": "paused",
+  "startup_activity": "Creating feature workspace",
+  "scope": {
+   "starting_point": {
+    "repository": "/sample/repo",
+    "starting_ref": "HEAD",
+    "commit": "088c2a437eaa97d00f9654be5f0de981042c0593",
+    "base_branch": "main"
+   },
+   "parent": {
+    "ref": "RT-1",
+    "project_prefix": "RT",
+    "title": "Parent",
+    "stage": "to-do",
+    "parent_ref": null,
+    "parent_title": null,
+    "direct_subticket_count": 2,
+    "labels": [
+     {
+      "id": "d9746c36-6060-453a-8a67-674408ff225a",
+      "name": "ready-for-agent"
+     }
+    ],
+    "ready": true,
+    "blocked": false,
+    "revision": "63ca5d97-0f3d-4c10-8ff2-e24e64795590",
+    "created_at": "2026-12-28T15:58:08.174Z",
+    "updated_at": "2026-12-28T15:58:08.179Z",
+    "trashed_at": null,
+    "description": "Parent requirements",
+    "blocker_refs": [],
+    "dependent_refs": [],
+    "unmet_blocker_refs": [],
+    "ancestor_refs": []
+   },
+   "included": [
+    {
+     "ref": "RT-2",
+     "project_prefix": "RT",
+     "title": "Child",
+     "stage": "to-do",
+     "parent_ref": "RT-1",
+     "parent_title": "Parent",
+     "direct_subticket_count": 0,
+     "labels": [],
+     "ready": true,
+     "blocked": false,
+     "revision": "0761e583-eb53-47b0-b5ef-5cc7eade527b",
+     "created_at": "2026-12-28T15:58:08.175Z",
+     "updated_at": "2026-12-28T15:58:08.175Z",
+     "trashed_at": null,
+     "description": "Child requirements",
+     "blocker_refs": [],
+     "dependent_refs": [],
+     "unmet_blocker_refs": [],
+     "ancestor_refs": [
+      "RT-1"
+     ]
+    },
+    {
+     "ref": "RT-3",
+     "project_prefix": "RT",
+     "title": "Third",
+     "stage": "to-do",
+     "parent_ref": "RT-1",
+     "parent_title": "Parent",
+     "direct_subticket_count": 0,
+     "labels": [],
+     "ready": true,
+     "blocked": false,
+     "revision": "0d4efab0-a732-4050-8618-3e8115439982",
+     "created_at": "2026-12-28T15:58:08.187Z",
+     "updated_at": "2026-12-28T15:58:08.187Z",
+     "trashed_at": null,
+     "description": "Third requirements",
+     "blocker_refs": [],
+     "dependent_refs": [],
+     "unmet_blocker_refs": [],
+     "ancestor_refs": [
+      "RT-1"
+     ]
+    }
+   ],
+   "excluded": [],
+   "prerequisites": [],
+   "problems": []
+  },
+  "native": {
+   "repository": "/sample/repo",
+   "settings_revision": "f53f4301-4fd6-4fbd-8781-30e590daeb8e",
+   "tuple": {
+    "executable": "/scripted/agent",
+    "runtime": "scripted",
+    "pi_version": "scripted",
+    "runtime_version": "scripted",
+    "path_entries": []
+   },
+   "claude_code": null,
+   "profiles": [
+    {
+     "label": "Ticket · Implement",
+     "configured": {
+      "runtime": "pi",
+      "model": null,
+      "reasoning": null
+     },
+     "model": "scripted/model",
+     "reasoning": "low",
+     "supported_reasoning": [
+      "off",
+      "low",
+      "high"
+     ],
+     "problems": []
+    },
+    {
+     "label": "Ticket · Review",
+     "configured": {
+      "runtime": "pi",
+      "model": null,
+      "reasoning": null
+     },
+     "model": "scripted/model",
+     "reasoning": "low",
+     "supported_reasoning": [
+      "off",
+      "low",
+      "high"
+     ],
+     "problems": []
+    },
+    {
+     "label": "Integration · Merger",
+     "configured": {
+      "runtime": "pi",
+      "model": null,
+      "reasoning": null
+     },
+     "model": "scripted/model",
+     "reasoning": "low",
+     "supported_reasoning": [
+      "off",
+      "low",
+      "high"
+     ],
+     "problems": []
+    }
+   ],
+   "problems": [],
+   "worktree_recheck": "Preparation checks this checkout only. Start must repeat native trust, resources, controls and frozen settings checks in every actual managed worktree; Git repository identity does not transfer trust."
+  },
+  "feature": {
+   "reference": "refs/heads/feature/runtime",
+   "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-feature",
+   "commit": "e709e6902f31867a9ce198e322a41ed656f5b967"
+  },
+  "assignment": null,
+  "assignments": [
+   {
+    "id": "27bb2aea-2a3c-4c92-b0ff-972fb4d14d3a",
+    "ticket_ref": "RT-2",
+    "label": "Setup",
+    "part": "ticket",
+    "outcomes": [
+     "succeeded"
+    ],
+    "activity": "routed to Implement",
+    "root": "exited",
+    "attention": []
+   },
+   {
+    "id": "b53818ee-c9f9-44ea-a486-8cd5af9915ee",
+    "ticket_ref": "RT-3",
+    "label": "Setup",
+    "part": "ticket",
+    "outcomes": [
+     "succeeded"
+    ],
+    "activity": "routed to Implement",
+    "root": "exited",
+    "attention": []
+   },
+   {
+    "id": "44791b75-9184-47ac-bcd8-8f1ea7a2cc51",
+    "ticket_ref": "RT-2",
+    "label": "Implement",
+    "part": "ticket",
+    "outcomes": [
+     "done"
+    ],
+    "suspended": true,
+    "activity": "routed to Review",
+    "root": "exited",
+    "attention": []
+   },
+   {
+    "id": "b2ac934d-89f2-4596-b052-a8f7592e3645",
+    "ticket_ref": "RT-3",
+    "label": "Implement",
+    "part": "ticket",
+    "outcomes": [
+     "done"
+    ],
+    "activity": "routed to Review",
+    "root": "exited",
+    "attention": []
+   },
+   {
+    "id": "35875e46-6cdf-44c6-94f9-8660f69c70b3",
+    "ticket_ref": "RT-3",
+    "label": "Review",
+    "part": "ticket",
+    "outcomes": [
+     "approved",
+     "changes_required"
+    ],
+    "activity": "outcome integrated",
+    "root": "exited",
+    "attention": []
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92",
+    "ticket_ref": "RT-2",
+    "label": "Review",
+    "part": "ticket",
+    "outcomes": [
+     "approved",
+     "changes_required"
+    ],
+    "suspended": true,
+    "activity": "paused",
+    "root": "exited",
+    "attention": []
+   }
+  ],
+  "attention": [],
+  "start_failures": {},
+  "warnings": []
+ },
+ "workflow": {
+  "preparation": [],
+  "ticket": [
+   {
+    "name": "Setup",
+    "role": "command",
+    "targets": [],
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null,
+    "max_runs": 3,
+    "outcomes": [
+     {
+      "name": "succeeded",
+      "hint": "The command succeeded.",
+      "next": "Implement",
+      "session": "continue"
+     }
+    ],
+    "command": "echo ready"
+   },
+   {
+    "name": "Implement",
+    "role": "implementer",
+    "targets": [
+     {
+      "name": "",
+      "target": "Implement the ticket with /tdd."
+     }
+    ],
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null,
+    "max_runs": 3,
+    "outcomes": [
+     {
+      "name": "done",
+      "hint": "Report done when it applies.",
+      "next": "Review",
+      "session": "fresh"
+     }
+    ]
+   },
+   {
+    "name": "Review",
+    "role": "reviewer",
+    "targets": [
+     {
+      "name": "",
+      "target": "Review the branch against the ticket."
+     }
+    ],
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null,
+    "max_runs": 3,
+    "outcomes": [
+     {
+      "name": "approved",
+      "hint": "Report approved when it applies.",
+      "next": null,
+      "session": "fresh"
+     },
+     {
+      "name": "changes_required",
+      "hint": "Report changes_required when it applies.",
+      "next": "Implement",
+      "session": "fresh"
+     }
+    ]
+   }
+  ],
+  "combined": [],
+  "merger": {
+   "target": "Resolve the conflicts, keeping both sides' intent. Run focused tests for the files you resolved. Commit the merge.",
+   "runtime": "pi",
+   "model": null,
+   "reasoning": null
+  }
+ },
+ "workflow_instances": [
+  {
+   "part": "ticket",
+   "ticket_ref": "RT-2",
+   "step": "Review",
+   "runs": {
+    "Implement": 1,
+    "Review": 1,
+    "Setup": 1
+   },
+   "summary": "Built.",
+   "run_id": "2ffdde18-3876-4de4-9799-a7459b88ff92",
+   "workspace": {
+    "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-2",
+    "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2",
+    "commit": "98cec3e400d4626285421edb8a4ac8b74b03f598"
+   },
+   "session": "fresh",
+   "sessions": {
+    "Implement": "44791b75-9184-47ac-bcd8-8f1ea7a2cc51"
+   }
+  },
+  {
+   "part": "ticket",
+   "ticket_ref": "RT-3",
+   "step": null,
+   "runs": {
+    "Implement": 1,
+    "Review": 1,
+    "Setup": 1
+   },
+   "summary": "Built the third.",
+   "run_id": "35875e46-6cdf-44c6-94f9-8660f69c70b3",
+   "workspace": {
+    "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3",
+    "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3",
+    "commit": "e709e6902f31867a9ce198e322a41ed656f5b967"
+   },
+   "session": "fresh",
+   "sessions": {
+    "Implement": "b2ac934d-89f2-4596-b052-a8f7592e3645"
+   }
+  }
+ ],
+ "parent_stage_attempted": true,
+ "parent_stage_revision": "423027b9-fcea-4ac7-a045-070381620ca3",
+ "retained_candidates": {
+  "RT-2": {
+   "stage_write": "Staged",
+   "workspace": {
+    "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-2",
+    "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2",
+    "commit": "088c2a437eaa97d00f9654be5f0de981042c0593"
+   },
+   "head": "98cec3e400d4626285421edb8a4ac8b74b03f598"
+  },
+  "RT-3": {
+   "stage_write": "Staged",
+   "workspace": {
+    "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3",
+    "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3",
+    "commit": "088c2a437eaa97d00f9654be5f0de981042c0593"
+   },
+   "head": "e709e6902f31867a9ce198e322a41ed656f5b967"
+  }
+ },
+ "stage_revisions": {
+  "RT-1": "423027b9-fcea-4ac7-a045-070381620ca3",
+  "RT-2": "b6a3239a-23b1-4076-badc-2076e23749c8",
+  "RT-3": "fb327622-ed75-45c4-8cc1-8fd431f664e5"
+ },
+ "blocked_tickets": [],
+ "repository": {
+  "start": {
+   "repository": "/sample/repo",
+   "starting_ref": "HEAD",
+   "commit": "088c2a437eaa97d00f9654be5f0de981042c0593",
+   "base_branch": "main"
+  },
+  "feature_branch": "feature/runtime",
+  "common_dir": "/sample/repo/.git",
+  "common_dir_facts": {
+   "inode": 332018231,
+   "created": {
+    "secs_since_epoch": 1798473488,
+    "nanos_since_epoch": 81963174
+   }
+  },
+  "worktrees": {
+   "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2": {
+    "inode": 332018442,
+    "created": {
+     "secs_since_epoch": 1798473488,
+     "nanos_since_epoch": 885983843
+    }
+   },
+   "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3": {
+    "inode": 332018471,
+    "created": {
+     "secs_since_epoch": 1798473489,
+     "nanos_since_epoch": 198368110
+    }
+   },
+   "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-feature": {
+    "inode": 332018412,
+    "created": {
+     "secs_since_epoch": 1798473488,
+     "nanos_since_epoch": 577948759
+    }
+   }
+  }
+ },
+ "paused_worktrees": {
+  "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2": {
+   "head": "98cec3e400d4626285421edb8a4ac8b74b03f598",
+   "changes": []
+  },
+  "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3": {
+   "head": "e709e6902f31867a9ce198e322a41ed656f5b967",
+   "changes": []
+  },
+  "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-feature": {
+   "head": "e709e6902f31867a9ce198e322a41ed656f5b967",
+   "changes": []
+  }
+ },
+ "has_worker": true,
+ "runs": [
+  "27bb2aea-2a3c-4c92-b0ff-972fb4d14d3a",
+  "b53818ee-c9f9-44ea-a486-8cd5af9915ee",
+  "44791b75-9184-47ac-bcd8-8f1ea7a2cc51",
+  "b2ac934d-89f2-4596-b052-a8f7592e3645",
+  "35875e46-6cdf-44c6-94f9-8660f69c70b3",
+  "2ffdde18-3876-4de4-9799-a7459b88ff92"
+ ]
+}

@@ -1,0 +1,33 @@
+/* Layout for the style-guide specimen only; component looks come from src/design/components.css. */
+.sg { max-width: 1100px; margin: 0 auto; padding: var(--space-8) var(--space-10) 120px; }
+.sg > header { padding-bottom: var(--space-6); }
+.sg h1 { margin-bottom: var(--space-2); font-size: var(--type-page); font-weight: 600; }
+.sg > section { padding: var(--space-6) 0; border-top: 1px solid var(--border); }
+.sg h2 { margin-bottom: var(--space-4); font-size: var(--type-section); font-weight: 600; }
+.sg h3 { margin-bottom: var(--space-2); font-size: var(--type-secondary); font-weight: 500; }
+.sg small, .sg-muted { color: var(--text-muted); font-size: var(--type-meta); }
+.sg-muted { font-size: var(--type-secondary); }
+.sg-mono, .sg code { font-family: var(--font-mono); font-size: var(--type-secondary); }
+.sg-ref { width: 56px; color: var(--text-muted); font-size: var(--type-meta); }
+.sg-grow { flex: 1; }
+.sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+.sg-row .sg-row { margin-top: 0; gap: var(--space-2); }
+.sg-toolbar { padding: var(--space-2) 0; border-block: 1px solid var(--border); }
+.sg-stack { display: grid; gap: var(--space-3); align-content: start; }
+.sg-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-6); align-items: start; }
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); }
+.sg-swatches > div, .sg-shape { display: grid; gap: var(--space-1); }
+.sg-swatch { height: var(--space-10); border: 1px solid var(--border); border-radius: var(--radius-control); }
+.sg-type { display: grid; gap: var(--space-3); }
+.sg-type > div { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: baseline; gap: var(--space-4); }
+.sg-shape > span { width: 120px; height: 48px; border: 1px solid var(--text-muted); background: var(--surface-panel); }
+.sg-shape > .sg-space { height: var(--space-3); border: 0; background: var(--accent); }
+.sg-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.sg-wide { grid-column: 1 / -1; }
+.sg-list-specimen { margin-top: var(--space-6); }
+.sg-list-details { display: grid; grid-template-columns: 220px minmax(0, 1fr); border: 1px solid var(--border); }
+.sg-details { display: grid; gap: var(--space-2); padding: var(--space-4); }
+.sg-scroll { max-height: 120px; overflow-y: auto; }
+/* Specimens of floating surfaces sit in the flow instead of overlaying the page. */
+.sg .sg-static { position: static; transform: none; width: auto; animation: none; }
+.sg-truncate { width: 200px; }

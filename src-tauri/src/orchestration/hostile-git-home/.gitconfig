@@ -1,0 +1,23 @@
+# Global Git config for `npm run test:hostile-git`: an operator config that changes the
+# bytes operator Git prints and what its writes do. Production Git reads it; fixture-building test Git does not.
+[user]
+	name = Hostile Operator
+	email = hostile@example.test
+[core]
+	quotePath = true
+	autocrlf = true
+	# Git that waits for an editor fails the check instead of hanging it.
+	editor = false
+[color]
+	ui = always
+[diff]
+	submodule = log
+	suppressBlankEmpty = true
+	noprefix = true
+	mnemonicPrefix = true
+[log]
+	showSignature = true
+[tag]
+	gpgSign = true
+[push]
+	followTags = true

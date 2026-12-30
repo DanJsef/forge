@@ -1,0 +1,178 @@
+{
+ "snapshot": {
+  "resume_command": null,
+  "id": "2ffdde18-3876-4de4-9799-a7459b88ff92",
+  "ticket_ref": "RT-2",
+  "workspace": {
+   "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-2",
+   "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2",
+   "commit": "98cec3e400d4626285421edb8a4ac8b74b03f598"
+  },
+  "profile": {
+   "label": "Review",
+   "configured": {
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null
+   },
+   "model": "scripted/model",
+   "reasoning": "low",
+   "supported_reasoning": [
+    "off",
+    "low",
+    "high"
+   ],
+   "problems": []
+  },
+  "context": "Step: Review\nTicket: RT-2\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-2` and its comments with `forge ticket comment list RT-2`.\n\nWorktree: /sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2\nBranch: forge/9b112120-681a-4937-ad26-be64b09698a6/RT-2\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+  "result": null,
+  "report_history": [],
+  "integration": null,
+  "activity": "paused",
+  "input": "submitted",
+  "input_revision": 1,
+  "steering_messages": [
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:7",
+    "revision": 1,
+    "text": "Look at the edge cases too.",
+    "state": "cleared",
+    "consumed": false
+   }
+  ],
+  "settled": false,
+  "root": "exited",
+  "input_open": true,
+  "clear_queue_acknowledged": false,
+  "abort_acknowledged": false,
+  "conversation": [
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:0",
+    "kind": "submitted_input",
+    "origin": "forge",
+    "text": "Step: Review\nTicket: RT-2\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-2` and its comments with `forge ticket comment list RT-2`.\n\nWorktree: /sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2\nBranch: forge/9b112120-681a-4937-ad26-be64b09698a6/RT-2\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Step: Review\nTicket: RT-2\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-2` and its comments with `forge ticket comment list RT-2`.\n\nWorktree: /sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-2\nBranch: forge/9b112120-681a-4937-ad26-be64b09698a6/RT-2\n\nTarget:\nReview the branch against the ticket.\n\nSummary from the previous step:\nBuilt.\n\nOutcomes:\n- approved: Report approved when it applies.\n- changes_required: Report changes_required when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n"
+     }
+    ],
+    "completed": false,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:1",
+    "kind": "acknowledgement",
+    "origin": null,
+    "text": "scripted ack initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:2",
+    "kind": "turn_started",
+    "origin": null,
+    "text": "turn_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:3",
+    "kind": "message_started",
+    "origin": null,
+    "text": "message_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:4",
+    "kind": "assistant",
+    "origin": null,
+    "text": "Working on it.",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Working on it."
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:5",
+    "kind": "assistant",
+    "origin": null,
+    "text": "",
+    "blocks": [
+     {
+      "type": "toolCall",
+      "id": "build",
+      "name": "Bash",
+      "arguments": "{\"command\":\"make\"}",
+      "status": "error",
+      "output": "",
+      "error": "Interrupted when the work group was paused."
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:6",
+    "kind": "tool_started",
+    "origin": null,
+    "text": "scripted tool build",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:7",
+    "kind": "submitted_input",
+    "origin": "operator",
+    "text": "Look at the edge cases too.",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Look at the edge cases too."
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "2ffdde18-3876-4de4-9799-a7459b88ff92:8",
+    "kind": "turn_ended",
+    "origin": null,
+    "text": "turn_ended: aborted_tools",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   }
+  ],
+  "attention": [],
+  "warnings": []
+ },
+ "step": {
+  "part": "ticket",
+  "step": "Review",
+  "role": "reviewer",
+  "target": null,
+  "run": 1,
+  "merger": false,
+  "replaced": false
+ },
+ "session_id": "reviewer",
+ "process": {
+  "id": 28098,
+  "started": [
+   1798473487,
+   602906
+  ]
+ },
+ "suspended": true,
+ "run_messages_start": 0
+}

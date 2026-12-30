@@ -1,0 +1,12 @@
+# Generated contract types, recorded wire fixtures, build output, dependencies and Markdown.
+src/generated/
+src-tauri/src/orchestration/claude-wire-fixtures/
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+node_modules/
+*.md
+dist-landing/
+test-results/
+playwright-report/

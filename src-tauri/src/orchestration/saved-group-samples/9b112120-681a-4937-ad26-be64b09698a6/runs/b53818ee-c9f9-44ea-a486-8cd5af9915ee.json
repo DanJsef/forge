@@ -1,0 +1,83 @@
+{
+ "snapshot": {
+  "resume_command": null,
+  "pause_unavailable": "A command step cannot pause on its own; pause or stop the group to end it.",
+  "command": "echo ready",
+  "command_end": "success",
+  "id": "b53818ee-c9f9-44ea-a486-8cd5af9915ee",
+  "ticket_ref": "RT-3",
+  "workspace": {
+   "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3",
+   "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3",
+   "commit": "088c2a437eaa97d00f9654be5f0de981042c0593"
+  },
+  "profile": {
+   "label": "Setup",
+   "configured": {
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null
+   },
+   "model": null,
+   "reasoning": null,
+   "supported_reasoning": [],
+   "problems": []
+  },
+  "context": "echo ready",
+  "result": {
+   "final_prose": null,
+   "observed_git": {
+    "base": "088c2a437eaa97d00f9654be5f0de981042c0593",
+    "head": "088c2a437eaa97d00f9654be5f0de981042c0593",
+    "reference": "refs/heads/forge/9b112120-681a-4937-ad26-be64b09698a6/RT-3",
+    "path": "/sample/forge-9b112120-681a-4937-ad26-be64b09698a6-RT-3"
+   },
+   "problems": [],
+   "missing_report": false,
+   "candidate_ready": true
+  },
+  "report_history": [],
+  "integration": null,
+  "activity": "routed to Implement",
+  "input": "accounted",
+  "input_revision": 0,
+  "steering_messages": [],
+  "settled": true,
+  "root": "exited",
+  "input_open": false,
+  "clear_queue_acknowledged": false,
+  "abort_acknowledged": false,
+  "conversation": [
+   {
+    "id": "b53818ee-c9f9-44ea-a486-8cd5af9915ee:0",
+    "kind": "command_output",
+    "origin": null,
+    "text": "ready\n",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   }
+  ],
+  "attention": [],
+  "warnings": []
+ },
+ "step": {
+  "part": "ticket",
+  "step": "Setup",
+  "role": "command",
+  "target": null,
+  "run": 1,
+  "merger": false,
+  "replaced": false
+ },
+ "session_id": null,
+ "process": {
+  "id": 31337,
+  "started": [
+   1798473489,
+   316045
+  ]
+ },
+ "suspended": false,
+ "run_messages_start": 0
+}

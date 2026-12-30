@@ -1,0 +1,188 @@
+{
+ "snapshot": {
+  "resume_command": null,
+  "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515",
+  "ticket_ref": "RT-3",
+  "workspace": {
+   "reference": "refs/heads/forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3",
+   "path": "/sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3",
+   "commit": "6a0c86121bf7c618f2b5a258df66ff48f03479c1"
+  },
+  "profile": {
+   "label": "Implement",
+   "configured": {
+    "runtime": "pi",
+    "model": null,
+    "reasoning": null
+   },
+   "model": "scripted/model",
+   "reasoning": "low",
+   "supported_reasoning": [
+    "off",
+    "low",
+    "high"
+   ],
+   "problems": []
+  },
+  "context": "Step: Implement\nTicket: RT-3\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-3` and its comments with `forge ticket comment list RT-3`.\n\nWorktree: /sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3\nBranch: forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3\n\nTarget:\nImplement the ticket with /tdd.\n\nSummary from the previous step:\n\n\nOutcomes:\n- done: Report done when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+  "result": {
+   "final_prose": null,
+   "observed_git": {
+    "base": "6a0c86121bf7c618f2b5a258df66ff48f03479c1",
+    "head": "925d28811e12d06278ca095bc34d27c609cc5ec6",
+    "reference": "refs/heads/forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3",
+    "path": "/sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3"
+   },
+   "problems": [
+    "Group stopped; retained evidence cannot authorize handoff."
+   ],
+   "missing_report": false,
+   "candidate_ready": false
+  },
+  "report_history": [
+   {
+    "received_valid": true,
+    "tool_call_id": "report-initial",
+    "assignment_id": "762f0316-14cd-48d6-a2a9-c5bc197a7515",
+    "input_revision": 0,
+    "work_generation": 1,
+    "report": {
+     "outcome": "done",
+     "summary": "Built the third."
+    },
+    "invalidated": "Group stopped; retained evidence cannot authorize handoff."
+   }
+  ],
+  "integration": null,
+  "activity": "routed to Review",
+  "input": "accounted",
+  "input_revision": 0,
+  "steering_messages": [],
+  "settled": true,
+  "root": "exited",
+  "input_open": false,
+  "clear_queue_acknowledged": false,
+  "abort_acknowledged": false,
+  "conversation": [
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:0",
+    "kind": "submitted_input",
+    "origin": "forge",
+    "text": "Step: Implement\nTicket: RT-3\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-3` and its comments with `forge ticket comment list RT-3`.\n\nWorktree: /sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3\nBranch: forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3\n\nTarget:\nImplement the ticket with /tdd.\n\nSummary from the previous step:\n\n\nOutcomes:\n- done: Report done when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Step: Implement\nTicket: RT-3\nWork group: RT-1 Parent\n\nRead the ticket with `forge ticket get RT-3` and its comments with `forge ticket comment list RT-3`.\n\nWorktree: /sample/forge-e86bc9c3-9288-4bda-8ca3-8671b10ee46d-RT-3\nBranch: forge/e86bc9c3-9288-4bda-8ca3-8671b10ee46d/RT-3\n\nTarget:\nImplement the ticket with /tdd.\n\nSummary from the previous step:\n\n\nOutcomes:\n- done: Report done when it applies.\n- needs_attention: You need the operator; state the question in the summary.\n\nFinish all work in this turn, then call forge_report_result with one outcome and a summary.\n"
+     }
+    ],
+    "completed": false,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:1",
+    "kind": "acknowledgement",
+    "origin": null,
+    "text": "scripted ack initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:2",
+    "kind": "turn_started",
+    "origin": null,
+    "text": "turn_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:3",
+    "kind": "message_started",
+    "origin": null,
+    "text": "message_started",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:4",
+    "kind": "assistant",
+    "origin": null,
+    "text": "",
+    "blocks": [
+     {
+      "type": "toolCall",
+      "id": "report-initial",
+      "name": "forge_report_result",
+      "arguments": "{\"outcome\":\"done\",\"summary\":\"Built the third.\"}",
+      "status": "success",
+      "output": "",
+      "error": null
+     }
+    ],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:5",
+    "kind": "tool_started",
+    "origin": null,
+    "text": "scripted tool report-initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:6",
+    "kind": "tool_ended",
+    "origin": null,
+    "text": "scripted tool report-initial",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:7",
+    "kind": "turn_ended",
+    "origin": null,
+    "text": "turn_ended: completed",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   },
+   {
+    "id": "762f0316-14cd-48d6-a2a9-c5bc197a7515:8",
+    "kind": "acknowledgement",
+    "origin": null,
+    "text": "scripted ack state-1",
+    "blocks": [],
+    "completed": true,
+    "outcome": null
+   }
+  ],
+  "attention": [],
+  "warnings": [
+   "Managed agent root exited; descendant cleanup is not verified. Background writers may survive."
+  ]
+ },
+ "step": {
+  "part": "ticket",
+  "step": "Implement",
+  "role": "implementer",
+  "target": null,
+  "run": 1,
+  "merger": false,
+  "replaced": false
+ },
+ "session_id": "third-implementer",
+ "process": {
+  "id": 28098,
+  "started": [
+   1798473487,
+   602906
+  ]
+ },
+ "suspended": false,
+ "run_messages_start": 0
+}

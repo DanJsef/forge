@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Forge app icon: a 32 x 32 pixel anvil (32px cells) inside the macOS 824px icon body.
+       Regenerate icon.icns and icon.png after editing: npx tauri icon src-tauri/icons/app-icon.svg -o <tmp>, then copy both. -->
+  <defs>
+    <clipPath id="body"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1d1b33" filter="url(#shadow)"/>
+  <g clip-path="url(#body)" shape-rendering="crispEdges">
+    <rect x="384" y="224" width="32" height="32" fill="#dcdcff"/>
+    <rect x="768" y="224" width="32" height="32" fill="#dcdcff"/>
+    <rect x="416" y="288" width="32" height="32" fill="#dcdcff"/>
+    <rect x="544" y="288" width="32" height="32" fill="#dcdcff"/>
+    <rect x="672" y="288" width="32" height="32" fill="#dcdcff"/>
+    <rect x="448" y="320" width="32" height="32" fill="#dcdcff"/>
+    <rect x="544" y="320" width="32" height="32" fill="#dcdcff"/>
+    <rect x="640" y="320" width="32" height="32" fill="#dcdcff"/>
+    <rect x="768" y="320" width="32" height="32" fill="#dcdcff"/>
+    <rect x="480" y="352" width="32" height="32" fill="#dcdcff"/>
+    <rect x="544" y="352" width="32" height="32" fill="#dcdcff"/>
+    <rect x="608" y="352" width="32" height="32" fill="#dcdcff"/>
+    <rect x="704" y="352" width="64" height="32" fill="#dcdcff"/>
+    <rect x="448" y="384" width="256" height="32" fill="#2f2c63"/>
+    <rect x="448" y="416" width="32" height="32" fill="#6c6ff2"/>
+    <rect x="480" y="416" width="32" height="32" fill="#a5a7ff"/>
+    <rect x="512" y="416" width="128" height="32" fill="#ffffff"/>
+    <rect x="640" y="416" width="32" height="32" fill="#a5a7ff"/>
+    <rect x="672" y="416" width="32" height="32" fill="#6c6ff2"/>
+    <rect x="224" y="448" width="576" height="32" fill="#a3a6c0"/>
+    <rect x="288" y="480" width="480" height="32" fill="#5d6078"/>
+    <rect x="768" y="480" width="32" height="32" fill="#373a4e"/>
+    <rect x="352" y="512" width="416" height="32" fill="#5d6078"/>
+    <rect x="768" y="512" width="32" height="32" fill="#373a4e"/>
+    <rect x="384" y="544" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="416" y="544" width="224" height="32" fill="#5d6078"/>
+    <rect x="640" y="544" width="64" height="32" fill="#373a4e"/>
+    <rect x="384" y="576" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="416" y="576" width="192" height="32" fill="#5d6078"/>
+    <rect x="608" y="576" width="32" height="32" fill="#373a4e"/>
+    <rect x="416" y="608" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="448" y="608" width="160" height="32" fill="#5d6078"/>
+    <rect x="608" y="608" width="32" height="32" fill="#373a4e"/>
+    <rect x="416" y="640" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="448" y="640" width="128" height="32" fill="#5d6078"/>
+    <rect x="576" y="640" width="32" height="32" fill="#373a4e"/>
+    <rect x="384" y="672" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="416" y="672" width="192" height="32" fill="#5d6078"/>
+    <rect x="608" y="672" width="32" height="32" fill="#373a4e"/>
+    <rect x="320" y="704" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="352" y="704" width="320" height="32" fill="#5d6078"/>
+    <rect x="672" y="704" width="32" height="32" fill="#373a4e"/>
+    <rect x="288" y="736" width="32" height="32" fill="#a3a6c0"/>
+    <rect x="320" y="736" width="384" height="32" fill="#5d6078"/>
+    <rect x="704" y="736" width="32" height="32" fill="#373a4e"/>
+    <rect x="288" y="768" width="448" height="32" fill="#373a4e"/>
+    <rect x="0" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="64" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="128" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="192" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="256" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="288" y="800" width="448" height="32" fill="#141327"/>
+    <rect x="768" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="832" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="896" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="960" y="800" width="32" height="32" fill="#262342"/>
+    <rect x="32" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="96" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="160" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="224" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="288" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="352" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="416" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="480" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="544" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="608" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="672" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="736" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="800" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="864" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="928" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="992" y="832" width="32" height="32" fill="#262342"/>
+    <rect x="0" y="864" width="1024" height="32" fill="#262342"/>
+    <rect x="0" y="896" width="1024" height="32" fill="#262342"/>
+    <rect x="0" y="928" width="1024" height="32" fill="#262342"/>
+    <rect x="0" y="960" width="1024" height="32" fill="#262342"/>
+    <rect x="0" y="992" width="1024" height="32" fill="#262342"/>
+  </g>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="4"/>
+</svg>

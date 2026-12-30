@@ -1,0 +1,5 @@
+# Use browser visual iteration and retire macOS GUI tests
+
+For FG-90/FG-96, the operator chose production-UI browser inspection with deterministic disposable adapters over slow packaged-app XCTest iteration, retaining neither a native release fallback nor a mandatory manual native gate. Keep frontend, Rust/core/runtime, protocol and independent non-GUI release checks; remove GUI-only machinery and supersede its acceptance requirements. This deliberately gives up packaged Tauri/WebKit rendering, macOS accessibility/focus/shortcuts/windows/quit, native visible-performance and end-to-end live-provider UI evidence rather than claiming browser equivalence. Product safety and release delivery are unchanged.
+
+ADR 0005 remains authoritative: desktop-owned Rust owns orchestration; fixtures are only a disposable development projection, never a second runtime. See the [current verification policy](../testing/verification-policy.md) for retained checks, explicit gaps and historical/local-handoff supersession. Visual differences remain unapproved in FG-97/98 despite permission to cut over.

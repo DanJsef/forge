@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stand-in signer, so tags with a message can be signed without a real key.
+cat >/dev/null
+echo '[GNUPG:] SIG_CREATED ' >&2
+printf '%s\n' '-----BEGIN PGP SIGNATURE-----' '' 'fixture' '-----END PGP SIGNATURE-----'

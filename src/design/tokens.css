@@ -1,0 +1,68 @@
+/*
+ * Forge design tokens: the only place raw colour, size and radius values live.
+ * Rules and meanings: docs/design/style-guide.md. Dark only; names are roles, never hues.
+ */
+:root {
+  /* Surfaces, darkest to lightest. A selected or hovered row sits one step above its surface. */
+  --surface-sunken: #131418;
+  --surface-base: #17181c;
+  --surface-panel: #1c1d22;
+  --surface-raised: #25262d;
+  --surface-hover: #2c2d35;
+  --surface-field: rgb(0 0 0 / 0.28);
+  --border: #30323b;
+  /* Behind embedded documents such as PDFs, which assume a white page. */
+  --surface-document: #ffffff;
+
+  /* Text */
+  --text: #eeeef3;
+  --text-muted: #a0a3b2;
+
+  /* Meaning. Accent is interactive, selected, focus and brand only. */
+  --accent: #a5a7ff;
+  --accent-text: #b4b6ff;
+  --success: #90c9b6;
+  --warning: #e1b47c;
+  --danger: #f2a3ad;
+  --tint-neutral: #ffffff08;
+  --tint-success: color-mix(in srgb, var(--success) 9%, transparent);
+  --tint-warning: color-mix(in srgb, var(--warning) 8%, transparent);
+  --tint-danger: color-mix(in srgb, var(--danger) 9%, transparent);
+
+  /* Type */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --type-meta: 11px;
+  --type-secondary: 12px;
+  --type-body: 13px;
+  --type-section: 15px;
+  --type-page: 18px;
+  --type-stat: 24px;
+  --type-document: 31px;
+
+  /* Space: 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Shape and motion */
+  --radius-control: 4px;
+  --radius-surface: 8px;
+  --control-height: 32px;
+  --row-height: 40px;
+  --row-height-dense: 26px;
+  --shadow-overlay: 0 24px 80px #0009;
+  --scrim: #0008;
+  --motion-enter: 160ms ease-out;
+
+  /* Scrollbars: a pill thumb on a transparent track, brighter while hovered or dragged. */
+  --scrollbar-size: 10px;
+  --scrollbar-thumb: #464852;
+  --scrollbar-thumb-active: #6e717d;
+
+  --row-selected: var(--surface-panel);
+}

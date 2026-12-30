@@ -1,0 +1,94 @@
+/* Work groups layout. Every look comes from src/design/components.css; values here are tokens only. */
+.work-groups { padding-top: var(--space-6); }
+.work-groups-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding-top: var(--space-6); }
+.work-groups-section { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+/* The queue is a full-height panel on the window's right edge; the groups take all remaining width. */
+@media (min-width: 1100px) {
+  .work-groups-overview { --queue-height: calc(100vh / var(--interface-scale, 1) - var(--workspace-topbar-height, 52px)); grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; padding-top: 0; margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-10)) 0; }
+  .work-groups-overview > .work-groups-section { grid-column: 1; }
+  .work-groups-overview > .work-groups-section:first-child { padding-top: var(--space-6); }
+  .work-groups-overview > .work-groups-section:last-child { padding-bottom: var(--space-10); }
+  .work-groups-overview > .queue-panel { grid-area: 1 / 2 / span 2; align-self: start; }
+}
+.work-groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; gap: var(--space-4); }
+.work-groups-grid-ended { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.workbench-value { font-family: var(--font-mono); }
+.work-groups summary { cursor: pointer; color: var(--text-muted); }
+.work-groups summary:hover { color: var(--text); }
+.work-groups summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.live-workbench [tabindex="0"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* The conversation owns the remaining viewport. */
+.workbench-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+.workbench-shell .workspace { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.workbench-shell .workspace-topbar { margin-inline: 0; }
+.workbench-host:not([hidden]) { flex: 1; min-height: 0; }
+/* Two regions, edge to edge: the run list and the conversation. Each scrolls by itself; the page never does. */
+.live-workbench { display: grid; grid-template-columns: 272px minmax(0, 1fr); height: 100%; min-height: 0; padding: 0; overflow-wrap: anywhere; }
+.workbench-runs { position: relative; overflow: auto; scrollbar-gutter: stable; border-right: 1px solid var(--border); }
+.workbench-notices { display: grid; flex-shrink: 0; gap: var(--space-3); max-height: 30%; overflow: auto; padding: var(--space-4) var(--space-4) 0; }
+.workbench-notices:empty { display: none; }
+.run-header { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); }
+.run-header h2 { flex-shrink: 0; font-weight: 600; }
+.run-header-ticket { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+/* As tall as the header, so the open view's underline lies on its hairline. */
+.run-header-views { display: grid; flex-shrink: 0; align-self: stretch; margin-block: calc(-1 * var(--space-2)); }
+.live-workbench details { margin-top: var(--space-3); font-size: var(--type-secondary); }
+.live-workbench details[open] > :not(summary) { margin-top: var(--space-3); }
+.live-workbench pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--type-secondary); line-height: 1.6; }
+.live-workbench section.scope-attention { max-height: 96px; overflow: auto; }
+
+/* The selected run: notices, its header, then a scrolling body as wide as the region. */
+.assignment-inspector { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* Positioned, so hidden labels inside scroll with it instead of stretching the page. */
+.assignment-body { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; padding: 0 var(--space-4); }
+.assignment-body > * { flex-shrink: 0; }
+:where(.assignment-body > :not(.inspector-stage)) { margin-top: var(--space-4); }
+.details-paging { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
+.conversation-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-2); }
+.conversation-controls span { flex: 1; }
+/* Latest floats over the end of the conversation, above the answer box and never on it. */
+.inspector-stage { position: relative; display: flex; flex: 1; min-height: 120px; }
+.conversation-latest { position: absolute; bottom: var(--space-3); left: 50%; transform: translateX(-50%); }
+.conversation-earlier { margin-bottom: var(--space-4); }
+/* Positioned, so the hidden sender names scroll with the messages. */
+.inspector-content { position: relative; flex: 1; min-width: 0; overflow: auto; overflow-anchor: none; scrollbar-gutter: stable; padding: var(--space-4) var(--space-1); }
+/* A grid item, which would otherwise grow to the longest line of a tool block. */
+.inspector-content > div { min-width: 0; }
+.inspector-content pre { max-width: 100%; overflow-x: auto; tab-size: 2; }
+.inspector-content article { margin-bottom: var(--space-6); }
+.inspector-content article:last-child { margin-bottom: 0; }
+/* The answer box stands below the scrolling body, as wide as the conversation. */
+.run-answer { display: grid; flex-shrink: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); max-height: 60%; overflow: auto; padding: var(--space-2) var(--space-4) var(--space-4); }
+
+.conversation-message .markdown-preview { min-height: 0; padding-top: 0; font-size: var(--type-body); line-height: 1.6; }
+.conversation-message .markdown-preview p { white-space: pre-wrap; color: inherit; }
+.conversation-message .markdown-preview pre { padding: var(--space-3); border-radius: var(--radius-control); }
+.inspector-content .conversation-message .markdown-preview pre { font-size: var(--type-secondary); line-height: 1.6; white-space: pre; }
+:is(.inspector-stage, .run-answer) .markdown-preview > :is(pre, ul, ol):not(:last-child) { margin-bottom: var(--space-3); }
+
+.group-launch-fields > button { justify-self: start; }
+.continue-work { overflow-wrap: anywhere; }
+.continue-work > button { justify-self: start; }
+.continue-work ul { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
+
+/* .workspace is the container, so this follows the width the group view has, not the window's. */
+@container (width < 760px) {
+  .live-workbench { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .workbench-runs { max-height: calc(28vh / var(--interface-scale, 1)); border-right: 0; border-bottom: 1px solid var(--border); }
+}
+@media (max-width: 700px) {
+  .workbench-shell { grid-template-rows: 92px minmax(0, 1fr); }
+  .workbench-shell .project-rail { height: 92px; overflow: auto; padding-block: var(--space-1); }
+  .live-workbench section.scope-attention { max-height: 64px; }
+  .inspector-stage { min-height: 96px; }
+  .inspector-content { padding-block: var(--space-4); }
+}
+
+/* The Details dialog, outside the workbench. */
+.details-dialog { overflow-wrap: anywhere; }
+.details-dialog .dialog-body > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.details-dialog :is(h3, h4, h5) { font-size: var(--type-body); font-weight: 600; }
+.details-dialog h5 { color: var(--text-muted); font-weight: 500; }
+.details-dialog pre { white-space: pre-wrap; font-size: var(--type-secondary); }
+.details-paging > span { color: var(--text-muted); font-size: var(--type-secondary); }
