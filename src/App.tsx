@@ -71,9 +71,19 @@ type Action =
   | { type: 'keep-refreshed-project-draft' }
   | { type: 'close-dialog' };
 
-function buildLabel({ kind, release, commit, uncommitted_changes }: ReleaseIdentity) {
-  const name = kind === 'release' ? 'Forge' : 'Forge Dev';
-  return [`${name} ${release}`, commit, uncommitted_changes && 'uncommitted changes'].filter(Boolean).join(' · ');
+function BuildLabel({ kind, release, commit, uncommitted_changes }: ReleaseIdentity) {
+  return (
+    <small className="rail-version">
+      {kind === 'release' ? 'Forge' : 'Forge Dev'} {release}
+      {commit && (
+        <>
+          {' · '}
+          <code>{commit}</code>
+        </>
+      )}
+      {uncommitted_changes && ' · uncommitted changes'}
+    </small>
+  );
 }
 
 const noneBlocked: Record<string, number> = {};
@@ -724,7 +734,7 @@ export function App({
             <Icon name="help" />
             Keyboard shortcuts
           </button>
-          {identity && <small className="rail-version">{buildLabel(identity)}</small>}
+          {identity && <BuildLabel {...identity} />}
         </div>
       </aside>
 

@@ -54,12 +54,14 @@ test('the rail names a release by its version, and a developer build also by its
   const identity = { release: '1.2.3', build: '1', kind: 'developer', commit: 'abc123def456' } as const;
   vi.mocked(developer.releaseIdentity).mockResolvedValue({ ...identity, uncommitted_changes: true });
   const dirty = render(<App api={developer} />);
-  expect(await screen.findByText('Forge Dev 1.2.3 · abc123def456 · uncommitted changes')).toBeVisible();
+  const commit = await screen.findByRole('code');
+  expect(commit).toHaveTextContent(/^abc123def456$/);
+  expect(commit.parentElement).toHaveTextContent(/^Forge Dev 1\.2\.3 · abc123def456 · uncommitted changes$/);
   dirty.unmount();
 
   vi.mocked(developer.releaseIdentity).mockResolvedValue({ ...identity, uncommitted_changes: false });
   render(<App api={developer} />);
-  expect(await screen.findByText('Forge Dev 1.2.3 · abc123def456')).toBeVisible();
+  expect((await screen.findByRole('code')).parentElement).toHaveTextContent(/^Forge Dev 1\.2\.3 · abc123def456$/);
 });
 
 test('keyboard shortcut help opens from the rail and Escape returns focus', async () => {
