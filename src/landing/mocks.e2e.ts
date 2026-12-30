@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { stepButton } from './filmHelpers';
+import { openPage, stepButton } from './filmHelpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -73,7 +73,7 @@ test('the handbook has seven numbered chapters, each with a hidden mock, and a t
 
 test('below 900px the table of contents is hidden and each chapter is one column', async ({ page }) => {
   await page.setViewportSize({ width: 899, height: 900 });
-  await page.goto('/');
+  await openPage(page);
   await expect(page.getByRole('navigation', { name: 'Chapters' })).toBeHidden();
   for (const chapter of await page.locator('.landing-chapter').all()) {
     const text = (await chapter.locator('> div').first().boundingBox())!;
@@ -153,7 +153,7 @@ test('chapters move into place once as they are reached, and the workflow graph 
 
 test('under reduced motion every chapter shows its final state and nothing animates', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await openPage(page);
   for (const part of await page.locator('[data-reveal]').all()) {
     await expect(part).toHaveCSS('opacity', '1');
     await expect(part).toHaveCSS('transform', 'none');

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { unknownInertClasses } from './classGuard';
-import { installs } from './filmHelpers';
+import { installs, openPage } from './filmHelpers';
 
 const command = 'brew install --cask danjsef/tap/forge-app';
 const lede =
@@ -160,7 +160,7 @@ test('the closing section reveals once as it scrolls into view', async ({ page }
 });
 
 test("with motion allowed the closing mark's spark pixels flicker", async ({ page }) => {
-  await page.goto('/');
+  await openPage(page);
   const sparks = await page.evaluate(
     () => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'spark').length,
   );
@@ -191,13 +191,13 @@ for (const width of [320, 390, 768, 1050, 1440]) {
   test(`screenshot at ${width}px for a person to inspect`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await openPage(page);
     await page.screenshot({ path: testInfo.outputPath(`landing-${width}.png`), fullPage: true });
   });
 
   test(`at ${width}px nothing scrolls sideways and nothing leaves the screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await openPage(page);
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < height; y += 700) {
       await page.evaluate((y) => window.scrollTo(0, y), y);

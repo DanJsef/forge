@@ -14,6 +14,12 @@ export const film = (page: Page) => page.locator('.landing-film');
 export const stepButton = (page: Page, name: string) => film(page).getByRole('button', { name, exact: true });
 export const installs = (page: Page) => page.locator('.landing-install');
 
+// React renders after the load event, so wait for it before reading the page without a retrying assertion.
+export async function openPage(page: Page) {
+  await page.goto('/');
+  await expect(film(page)).toBeAttached();
+}
+
 export async function expectStep(page: Page, step: number) {
   await expect(film(page).locator('.film-captions li[aria-current="step"] h2')).toHaveText(captions[step]);
   await expect(stepButton(page, steps[step])).toHaveAttribute('aria-current', 'step');

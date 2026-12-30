@@ -156,6 +156,8 @@ test('the captions are one ordered list, only the current one shows, and the win
     await expect(list.locator('li').nth(step)).toHaveCSS('opacity', step === 1 ? '1' : '0');
   await expect(film(page).locator('.film-window > [inert][aria-hidden="true"]')).toHaveCount(1);
   // A hidden caption stacked over the shown one lets the pointer through.
+  // The click may have scrolled it off the screen, where nothing can be hit.
+  await list.locator('li').nth(1).scrollIntoViewIfNeeded();
   const box = (await list.locator('li').nth(1).locator('h2').boundingBox())!;
   const hit = await page.evaluate(
     ([x, y]) => document.elementFromPoint(x, y)?.closest('li')?.getAttribute('aria-current'),
