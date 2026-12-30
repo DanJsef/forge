@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
 
-async function inspection(missingApi) {
+async function inspection(missingApi, { env = {}, operatorPrefix, forge = '' } = {}) {
+  const shellCommands = [];
   const hooks = new Map();
   const commands = new Map();
   const notifications = [];
@@ -11,7 +15,7 @@ async function inspection(missingApi) {
   const tools = [];
   const context = createContext({
     URL,
-    process: { stderr: { write() {} }, env: { PI_OFFLINE: '1' } },
+    process: { stderr: { write() {} }, env: { PI_OFFLINE: '1', ...env } },
   });
   const dependencies = {
     'node:fs': { existsSync: () => true },
@@ -24,7 +28,13 @@ async function inspection(missingApi) {
       },
       SettingsManager: class {
         static create() {
-          return { getGlobalSettings: () => ({}), getProjectSettings: () => ({}) };
+          return Object.assign(new this(), { getGlobalSettings: () => ({}), getProjectSettings: () => ({}) });
+        }
+        getShellPath() {
+          return '/synthetic/bash';
+        }
+        getShellCommandPrefix() {
+          return operatorPrefix;
         }
         getSteeringMode() {
           return 'one-at-a-time';
@@ -41,6 +51,12 @@ async function inspection(missingApi) {
           return [];
         }
       },
+      createLocalBashOperations: ({ shellPath }) => ({
+        async exec(command, _cwd, { onData }) {
+          shellCommands.push({ shellPath, command });
+          onData(`startup banner\n${forge}`);
+        },
+      }),
       getAgentDir: () => '/synthetic',
       loadSkills: () => ({ diagnostics: [] }),
     },
@@ -98,6 +114,7 @@ async function inspection(missingApi) {
     hooks,
     definitions,
     commands,
+    shellCommands,
     settings: new dependencies['@earendil-works/pi-coding-agent'].SettingsManager(),
     async problems() {
       await commands.get('forge-native-preflight').handler('synthetic-nonce', ctx);
@@ -176,4 +193,42 @@ test('a workflow step reports only one of its outcomes and a nonempty summary', 
   }
   const receipt = await tool.execute('accepted', { outcome: 'done', summary: 'Implemented and committed.' });
   assert.equal(receipt.isError, undefined, receipt.content[0].text);
+});
+
+const agentCli = { FORGE_AGENT_SHELL_SETUP: '/data/setup.sh', FORGE_AGENT_CLI: '/Forge.app/forge' };
+
+test("the agents' shell setup runs after the operator's own shell command prefix", async () => {
+  const { settings } = await inspection(undefined, { env: agentCli, operatorPrefix: 'source ~/.zshrc' });
+  assert.equal(settings.getShellCommandPrefix(), 'source ~/.zshrc\n. "$FORGE_AGENT_SHELL_SETUP"');
+  const plain = await inspection(undefined, { env: agentCli });
+  assert.equal(plain.settings.getShellCommandPrefix(), '. "$FORGE_AGENT_SHELL_SETUP"');
+});
+
+test("preflight asks Pi's own shell which forge it finds and names a wrong one", async () => {
+  const right = await inspection(undefined, { env: agentCli, forge: '/Forge.app/forge' });
+  assert.deepEqual(await right.problems(), []);
+  assert.equal(right.shellCommands[0].shellPath, '/synthetic/bash');
+  assert.match(right.shellCommands[0].command, /\n\. "\$FORGE_AGENT_SHELL_SETUP"\n/);
+  const wrong = await inspection(undefined, { env: agentCli, forge: '/other/forge' });
+  assert.match((await wrong.problems())[0], /would run `\/other\/forge` instead of .*`\/Forge\.app\/forge`/);
+  const none = await inspection(undefined, { env: agentCli });
+  assert.match((await none.problems())[0], /no `forge` at all/);
+});
+
+test('the check catches a zsh startup alias that the setup cannot undo', async () => {
+  const { shellCommands, problems } = await inspection(undefined, { env: agentCli });
+  await problems();
+  const home = mkdtempSync(join(tmpdir(), 'forge-pi-shell-'));
+  try {
+    const setup = join(home, 'setup.sh');
+    writeFileSync(setup, 'unalias forge 2>/dev/null || :\n');
+    writeFileSync(join(home, '.zshenv'), 'alias forge=/other/forge\n');
+    const { stdout } = spawnSync('/bin/zsh', ['-c', shellCommands[0].command], {
+      encoding: 'utf8',
+      env: { PATH: '/usr/bin:/bin', ZDOTDIR: home, FORGE_AGENT_SHELL_SETUP: setup },
+    });
+    assert.equal(stdout.split('\n').at(-1), 'forge=/other/forge');
+  } finally {
+    rmSync(home, { recursive: true });
+  }
 });

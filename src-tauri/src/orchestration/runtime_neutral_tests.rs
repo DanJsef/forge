@@ -24,6 +24,7 @@ impl NeutralFixture {
         let forge_cli = super::super::installations::forge_cli_stub();
         let mut runtime = Orchestration::with_pi_runtime(store.clone(), pi);
         runtime.desktop_path = forge_cli.path.clone();
+        runtime.agent_cli = forge_cli.cli.clone();
         // Existing scenarios model the operator path once automatic continuations are exhausted.
         runtime.live.lock().unwrap().automatic_continuation_limit = Some(0);
         Self {
@@ -42,6 +43,7 @@ impl NeutralFixture {
         let agents = Arc::new(ScriptedRuntime::default());
         let mut runtime = Orchestration::with_pi_runtime(store.clone(), pi(agents.clone()));
         runtime.desktop_path = forge_cli.path.clone();
+        runtime.agent_cli = forge_cli.cli.clone();
         runtime.live.lock().unwrap().automatic_continuation_limit = Some(0);
         Self {
             _dir: dir,

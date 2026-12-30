@@ -34,7 +34,11 @@ export type NativePreflight = { repository: string, settings_revision: string, t
 /**
  * Present when a role uses Claude Code: what its agents would load in this checkout.
  */
-claude_code: ClaudeCodePreflight | null, profiles: Array<EffectiveProfile>, problems: Array<string>, worktree_recheck: string, };
+claude_code: ClaudeCodePreflight | null, 
+/**
+ * This app's own CLI, which its agents run as `forge`; absent when it is unusable.
+ */
+forge_cli: string | null, profiles: Array<EffectiveProfile>, problems: Array<string>, worktree_recheck: string, };
 
 export type GitSelection = { repository: string, starting_ref: string, feature_branch: string, };
 

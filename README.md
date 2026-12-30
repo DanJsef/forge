@@ -27,8 +27,9 @@ npm run tauri dev
 
 This starts a debug build with its own development data. To build the app and a
 DMG instead, see [Build the app and DMG](#build-the-app-and-dmg). Work groups also
-need Claude Code or Pi, and `forge` on your PATH: see the
-[installation guide](docs/installation.md#pi-and-node-for-work-groups).
+need Claude Code or Pi, see the
+[installation guide](docs/installation.md#pi-and-node-for-work-groups), and the CLI
+beside the debug app: run `cargo build -p forge-cli` first.
 
 ## Contributing
 
