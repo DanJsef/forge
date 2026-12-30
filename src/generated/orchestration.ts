@@ -16,7 +16,15 @@ export type ClaudeCodeMcpServer = { name: string, status: string, source: string
 
 export type ClaudeCodeStep = { label: string, problems: Array<string>, };
 
-export type ClaudeCodePreflight = { repository: string, installation: ClaudeCodeInstallation | null, hooks: Array<string>, mcp_servers: Array<ClaudeCodeMcpServer>, skills: Array<string>, steps: Array<ClaudeCodeStep>, problems: Array<string>, };
+export type ClaudeCodeAuthenticationKind = "cloud_provider" | "api_key" | "api_key_over_subscription" | "token" | "subscription";
+
+export type ClaudeCodeAuthentication = { kind: ClaudeCodeAuthenticationKind, source: string | null, };
+
+export type ClaudeCodePreflight = { repository: string, installation: ClaudeCodeInstallation | null, 
+/**
+ * Absent when none is configured and in work groups saved before it was recorded.
+ */
+authentication: ClaudeCodeAuthentication | null, hooks: Array<string>, mcp_servers: Array<ClaudeCodeMcpServer>, skills: Array<string>, steps: Array<ClaudeCodeStep>, problems: Array<string>, };
 
 export type ClaudeCodeModel = { 
 /**

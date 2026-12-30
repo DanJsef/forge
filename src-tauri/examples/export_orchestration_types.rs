@@ -1,12 +1,12 @@
 use forge_desktop_lib::orchestration::{
     AssignmentChanges, AssignmentPage, AssignmentSnapshot, AssignmentSummary, AssignmentTarget, AuthorizeAttempt,
-    ChooseOutcome, ClaudeCodeInstallation, ClaudeCodeMcpServer, ClaudeCodeModel, ClaudeCodePreflight,
-    ClaudeCodeSettings, ClaudeCodeStep, CommandEnd, ConversationBlock, ConversationEntry, ConversationOutcome,
-    EffectiveProfile, ExecutionChoices, GitSelection, GitStartingPoint, GroupSnapshot, GroupStatus, GroupTarget,
-    InputState, InspectAssignment, IntegratedOutcome, IntegrationSlot, MergerSubject, MessageOrigin,
-    NativeInstallation, NativeModel, NativePreflight, NativeRuntimeSettings, NativeTuple, PauseAssignment, PauseState,
-    PrepareLaunch, PrepareScope, PreparedLaunch, RootState, ScopePrerequisite, ScopePreview, SendMessage, StartGroup,
-    SteeringMessage, SteeringState, ToolStatus, WorkflowLane, WorkspaceSnapshot,
+    ChooseOutcome, ClaudeCodeAuthentication, ClaudeCodeAuthenticationKind, ClaudeCodeInstallation, ClaudeCodeMcpServer,
+    ClaudeCodeModel, ClaudeCodePreflight, ClaudeCodeSettings, ClaudeCodeStep, CommandEnd, ConversationBlock,
+    ConversationEntry, ConversationOutcome, EffectiveProfile, ExecutionChoices, GitSelection, GitStartingPoint,
+    GroupSnapshot, GroupStatus, GroupTarget, InputState, InspectAssignment, IntegratedOutcome, IntegrationSlot,
+    MergerSubject, MessageOrigin, NativeInstallation, NativeModel, NativePreflight, NativeRuntimeSettings, NativeTuple,
+    PauseAssignment, PauseState, PrepareLaunch, PrepareScope, PreparedLaunch, RootState, ScopePrerequisite,
+    ScopePreview, SendMessage, StartGroup, SteeringMessage, SteeringState, ToolStatus, WorkflowLane, WorkspaceSnapshot,
 };
 use forge_desktop_lib::orchestration::{
     AssignmentReport, AssignmentResult, ObservedCandidate, OperatorChoice, ReportReceipt,
@@ -37,6 +37,8 @@ fn main() {
         ClaudeCodeSettings::decl(),
         ClaudeCodeMcpServer::decl(),
         ClaudeCodeStep::decl(),
+        ClaudeCodeAuthenticationKind::decl(),
+        ClaudeCodeAuthentication::decl(),
         ClaudeCodePreflight::decl(),
         ClaudeCodeModel::decl(),
         NativeModel::decl(),

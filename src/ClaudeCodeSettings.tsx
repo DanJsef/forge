@@ -80,7 +80,8 @@ export function ClaudeCodeSettings({ api, onSaved }: Props) {
       <h3 id="claude-code-title">Claude Code</h3>
       <p>
         Desktop PATH takes precedence, then Homebrew, user-local and nvm global installs. Multiple installations require
-        a choice. Forge runs your signed-in Claude Code and never handles its credentials.
+        a choice. Forge runs your Claude Code with the authentication it is set up to use: a Claude subscription, an API
+        key, a token or a cloud provider. Forge never handles its credentials.
       </p>
       {problem && (
         <p className="callout danger" role="alert">

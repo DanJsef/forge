@@ -247,6 +247,7 @@ test('a role on Claude Code saves its own model and effort, and its group starts
   const inherited = within(screen.getByRole('group', { name: 'Claude Code inheritance' }));
   expect(inherited.getByText('PreToolUse (Bash): ./scripts/guard.sh')).toBeVisible();
   expect(inherited.getByText('docs · connected · project')).toBeVisible();
+  expect(inherited.getByText('Authentication: Claude subscription')).toBeVisible();
   expect(inherited.getByText('tdd, code-review, ponytail-review')).toBeVisible();
 });
 
@@ -263,6 +264,7 @@ test('a refused preparation shows what Claude Code agents would inherit beside i
         claude_code: {
           repository: '/preview/repo',
           installation: { executable: '/opt/claude', version: '2.1.336' },
+          authentication: { kind: 'api_key' as const, source: 'ANTHROPIC_API_KEY' },
           hooks: ['Stop: ./notify.sh'],
           mcp_servers: [{ name: 'tracker', status: 'failed', source: 'user' }],
           skills: ['tdd'],
@@ -278,6 +280,7 @@ test('a refused preparation shows what Claude Code agents would inherit beside i
   await userEvent.click(screen.getByRole('button', { name: 'Add to queue' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('MCP server tracker failed');
   const inherited = within(screen.getByRole('group', { name: 'Claude Code inheritance' }));
+  expect(inherited.getByText(/^Authentication:/)).toHaveTextContent('API key (ANTHROPIC_API_KEY)');
   expect(inherited.getByText('Stop: ./notify.sh')).toBeVisible();
   expect(inherited.getByText('tracker · failed · user')).toBeVisible();
   expect(inherited.getByText('tdd')).toBeVisible();

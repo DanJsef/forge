@@ -24,8 +24,6 @@ type Result<T> = std::result::Result<T, String>;
 pub(super) const MINIMUM_VERSION: (u64, u64, u64) = (2, 1, 335);
 const DEADLINE: Duration = Duration::from_secs(20);
 const MCP_SETTLE: Duration = Duration::from_secs(10);
-/// Credentials in Forge's own environment must not reach `claude`; it uses the operator's sign-in.
-const CREDENTIAL_VARIABLES: [&str; 3] = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ClaudeCodeInstallation {
@@ -54,11 +52,32 @@ pub struct ClaudeCodeStep {
     pub problems: Vec<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum ClaudeCodeAuthenticationKind {
+    CloudProvider,
+    ApiKey,
+    /// An API key that `claude` uses although a subscription is signed in.
+    ApiKeyOverSubscription,
+    Token,
+    Subscription,
+}
+
+/// The authentication `claude` uses: its kind and the name of its source, never a credential or account detail.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ClaudeCodeAuthentication {
+    pub kind: ClaudeCodeAuthenticationKind,
+    pub source: Option<String>,
+}
+
 /// What a Claude Code agent started in `repository` would load; any problem blocks Claude Code work.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct ClaudeCodePreflight {
     pub repository: String,
     pub installation: Option<ClaudeCodeInstallation>,
+    /// Absent when none is configured and in work groups saved before it was recorded.
+    #[serde(default)]
+    pub authentication: Option<ClaudeCodeAuthentication>,
     pub hooks: Vec<String>,
     pub mcp_servers: Vec<ClaudeCodeMcpServer>,
     pub skills: Vec<String>,
@@ -66,7 +85,7 @@ pub struct ClaudeCodePreflight {
     pub problems: Vec<String>,
 }
 
-/// A model Claude Code offers the signed-in account, as its `initialize` reports it.
+/// A model Claude Code offers the operator, as its `initialize` reports it.
 #[derive(Debug, Clone, Serialize, TS)]
 pub struct ClaudeCodeModel {
     /// What `--model` accepts: an alias such as `sonnet` or a full model name.
@@ -152,6 +171,7 @@ impl ClaudeCode {
         let mut report = ClaudeCodePreflight {
             repository: repository.into(),
             installation: None,
+            authentication: None,
             hooks: vec![],
             mcp_servers: vec![],
             skills: vec![],
@@ -270,12 +290,10 @@ fn check_version(version: &str) -> Result<()> {
     }
 }
 
-/// The environment agents get: the resolved PATH, without Forge's credentials.
+/// The environment agents get: Forge's own with the resolved PATH. Claude authentication variables stay, because
+/// Anthropic's terms forbid restricting how `claude` authenticates.
 pub(super) fn agent_environment(command: &mut Command, search_path: &OsStr) {
     command.env("PATH", search_path);
-    for variable in CREDENTIAL_VARIABLES {
-        command.env_remove(variable);
-    }
 }
 
 /// Every `claude` runs with the resolved PATH, so it and its tools find the operator's executables.
@@ -437,6 +455,44 @@ fn every_step(report: &mut ClaudeCodePreflight, problem: String) {
 const MISSING_CAPABILITIES: &str =
     "Claude Code lacks the control capabilities Forge requires. Update Claude Code and retry.";
 
+const NOT_SIGNED_IN: &str = "Claude Code is not signed in. Run `claude` in a terminal and sign in, or set an API key or cloud provider in the `env` block of `~/.claude/settings.json`, then retry. Opened from Finder or the Dock, Forge does not see variables your shell exports. Forge never handles Claude credentials.";
+
+/// The method `claude` uses, from the `account` its `initialize` reports; the order agrees with `claude auth status`.
+fn active_authentication(account: &Value) -> Option<ClaudeCodeAuthentication> {
+    use ClaudeCodeAuthenticationKind::*;
+    let field = |name: &str, unset: &str| {
+        account[name]
+            .as_str()
+            .filter(|value| !value.is_empty() && *value != unset)
+    };
+    let token = field("tokenSource", "none");
+    let (kind, source) = if let Some(provider) = field("apiProvider", "firstParty") {
+        (CloudProvider, Some(provider))
+    } else if token == Some("ANTHROPIC_AUTH_TOKEN") {
+        (Token, token)
+    } else if let Some(key) = field("apiKeySource", "none") {
+        let over_subscription = token == Some("claude.ai");
+        (
+            if over_subscription {
+                ApiKeyOverSubscription
+            } else {
+                ApiKey
+            },
+            Some(key),
+        )
+    } else if token.is_some() {
+        (Token, token)
+    } else if field("email", "").or(field("subscriptionType", "")).is_some() {
+        (Subscription, None)
+    } else {
+        return None;
+    };
+    Some(ClaudeCodeAuthentication {
+        kind,
+        source: source.map(Into::into),
+    })
+}
+
 fn inspect_configuration(
     executable: &str,
     repository: &str,
@@ -448,7 +504,7 @@ fn inspect_configuration(
     let initialized = control
         .request(json!({"subtype": "initialize"}))
         .map_err(|_| MISSING_CAPABILITIES)?;
-    let (Some(version), Some(account), Some(models), Some(commands), Some(mode)) = (
+    let (Some(version), Some(_), Some(models), Some(commands), Some(mode)) = (
         initialized["claude_code_version"].as_str(),
         initialized["account"].as_object(),
         initialized["models"].as_array(),
@@ -458,14 +514,9 @@ fn inspect_configuration(
         return Err(MISSING_CAPABILITIES.into());
     };
     check_version(version)?;
-    let signed_in = ["email", "subscriptionType"].iter().any(|field| {
-        account
-            .get(*field)
-            .and_then(Value::as_str)
-            .is_some_and(|v| !v.is_empty())
-    });
-    if !signed_in {
-        report.problems.push("Claude Code is not signed in. Run `claude` in a terminal and sign in, then retry; Forge never handles Claude credentials.".into());
+    report.authentication = active_authentication(&initialized["account"]);
+    if report.authentication.is_none() {
+        report.problems.push(NOT_SIGNED_IN.into());
     }
     report.skills = commands
         .iter()
