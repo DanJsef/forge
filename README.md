@@ -150,3 +150,8 @@ process resources, not native UI timing. See the
 ## Licence
 
 [MIT](LICENSE)
+
+The app also contains `third-party-notices.txt`, with the licence texts of the
+crates and npm packages that ship in it. The build generates it and fails when a
+shipped dependency has no licence text; then add the upstream text under
+`licences/` and list it in `licences/supplied.json`.

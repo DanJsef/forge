@@ -54,15 +54,15 @@ desktop_pid=
 mkdir -p "$SMOKE_HOME"
 cleanup() {
   forge_stop_packaged_desktop "$DESKTOP" "$desktop_pid"
-  if mount | grep -Fq " on $MOUNT_DIR "; then
-    hdiutil detach "$MOUNT_DIR" >/dev/null
-  fi
+  hdiutil detach "$MOUNT_DIR" >/dev/null 2>&1 || true # Usually detached already.
   rm -rf "$DATA_DIR" "$EMPTY_DIR" "$MOUNT_DIR"
 }
 trap cleanup EXIT HUP INT TERM
 
 hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT_DIR" "$DMG" >/dev/null
 [[ -x "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" ]]
+cmp "$ROOT/LICENSE" "$MOUNT_DIR/Forge.app/Contents/Resources/LICENSE"
+cmp "$ROOT/target/third-party-notices.txt" "$MOUNT_DIR/Forge.app/Contents/Resources/third-party-notices.txt"
 MOUNTED_VERSION=$(FORGE_ENV=test FORGE_DATA_DIR="$EMPTY_DIR" "$MOUNT_DIR/Forge.app/Contents/MacOS/forge" version)
 hdiutil detach "$MOUNT_DIR" >/dev/null
 
