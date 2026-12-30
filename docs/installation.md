@@ -138,6 +138,52 @@ Tickets, comments, native Pi configuration, credentials, trust and durable mutat
 receipts are preserved. Older binaries cannot operate on the upgraded format;
 update and restart all paired copies. No downgrade conversion is provided.
 
+### Database backup before a format change
+
+When a newer Forge opens a database in an older format, the app or the CLI,
+whichever opens it first, saves a copy before changing the format:
+
+```text
+~/Library/Application Support/Forge/forge.sqlite3.before-format-change
+```
+
+With `FORGE_DATA_DIR` set, the copy is in that folder instead. It holds every
+project, ticket and comment from just before the latest format change, and only
+your account can read it. Forge keeps one copy; the next format change replaces
+it. If Forge cannot make the copy, for example because the disk is full, it
+leaves the format unchanged and reports why. Free some space and open Forge again.
+
+**Attachments are not part of the copy.** A format change does not touch the
+`attachments` folder beside the database, so leave that folder in place when you
+restore. After a restore, an attachment removed since the copy was made is listed
+but its file is gone. One added since is no longer listed, but its file stays in
+the folder.
+
+To go back to the copy, which loses every change made since the upgrade:
+
+1. Quit Forge and let every running CLI command finish.
+2. Install the older Forge version. A newer one would change the format again
+   as soon as it opens the database.
+3. Before opening Forge or running `forge`, move the current database aside and
+   put the copy in its place:
+
+   ```sh
+   (
+     set -e
+     cd ~/Library/Application\ Support/Forge
+     mkdir replaced-database
+     for file in forge.sqlite3 forge.sqlite3-wal forge.sqlite3-shm; do
+       if [ -e "$file" ]; then mv "$file" replaced-database/; fi
+     done
+     cp -p forge.sqlite3.before-format-change forge.sqlite3
+   )
+   ```
+
+   Move the `-wal` and `-shm` files too when they exist: they belong to the
+   database you are replacing.
+4. Open Forge and check your tickets. Then delete `replaced-database` when you
+   no longer need it.
+
 ## Manual removal and reinstall
 
 1. Quit Forge and let every running CLI command finish.
