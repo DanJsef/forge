@@ -10,6 +10,7 @@
 # Local tools
 .DS_Store
 *.log
+*.p12
 __pycache__/
 *.pyc
 

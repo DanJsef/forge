@@ -3,6 +3,8 @@ set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 source "$ROOT/scripts/release-runtime.sh"
+source "$ROOT/release.env"
+source "$ROOT/scripts/release-signing.sh"
 [[ "$#" -eq 1 ]] || { echo 'usage: run-fg86-verification.sh /exact/path/to/Forge.dmg' >&2; exit 2; }
 [[ "${FORGE_RELEASE_TEST_ACCOUNT:-}" == 1 ]] || {
   echo 'Set FORGE_RELEASE_TEST_ACCOUNT=1 only in a disposable isolated account; this verifier installs at canonical user paths.' >&2
@@ -155,10 +157,8 @@ codesign --verify --deep --strict --verbose=2 "$APP" 2> "$EVIDENCE/codesign-veri
   echo "cli_sha256=$CLI_HASH"
   echo "desktop_sha256=$DESKTOP_HASH"
   for executable in "$APP" "$CLI" "$DESKTOP"; do
-    details=$(codesign -dv --verbose=4 "$executable" 2>&1)
-    printf '%s\n' "$details"
-    grep -qx 'Signature=adhoc' <<<"$details"
-    grep -qx 'TeamIdentifier=not set' <<<"$details"
+    codesign -dv --verbose=4 "$executable" 2>&1
+    forge_verify_signer "$executable"
   done
 } > "$EVIDENCE/installed-identity.txt"
 

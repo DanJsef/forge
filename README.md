@@ -109,18 +109,19 @@ Judge scale against this load:
 
 ## Build the app and DMG
 
-On Apple Silicon macOS 27.0, build and verify the ad-hoc-signed app and DMG with:
+On Apple Silicon macOS 27.0, build and verify the app and DMG with:
 
 ```sh
 npm run release:macos
 ```
 
-To build Forge Dev from the current source instead, build its CLI first, because
-the app bundles whichever one was built last:
+This needs the "Forge Release Signing" certificate, which only the operator has.
+
+To build Forge Dev from the current source instead, with that certificate when it
+is in your keychain and an ad-hoc signature otherwise:
 
 ```sh
-cargo build --locked --release --target aarch64-apple-darwin -p forge-cli
-npm run tauri build -- --target aarch64-apple-darwin
+npm run build:developer
 ```
 
 The app bundles the headless CLI at `Forge.app/Contents/MacOS/forge` and
