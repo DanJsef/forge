@@ -118,6 +118,15 @@ npm run release:macos
 
 This needs the "Forge Release Signing" certificate, which only the operator has.
 
+The operator ships a release with one command. It sets the version, builds, verifies
+and, after a yes, publishes the DMG and updates the Homebrew cask from
+`homebrew/Casks/forge-app.rb`. Nothing else changes the version. `--dry-run`
+publishes nothing; after a failure, run the same command again.
+
+```sh
+npm run publish:release -- 1.2.3 --dry-run
+```
+
 To build Forge Dev from the current source instead, with that certificate when it
 is in your keychain and an ad-hoc signature otherwise:
 

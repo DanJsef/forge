@@ -157,6 +157,12 @@ expect_refused 'an ad-hoc app around a signed CLI' MacOS/forge-desktop
 verify "$WORK/good/Forge.app" "$WORK/other.dmg"
 expect_refused 'a DMG whose app has another signer' forge-release-mount
 
+# Everything else about the app is checked as well, not only its signer.
+VERSION=0.0.1 make_app "$WORK/old/Forge.app" 1 "$FORGE_CERTIFICATE" "$FORGE_CERTIFICATE"
+verify "$WORK/old/Forge.app" "$WORK/good.dmg"
+grep -Fq 'release verification failed: [[ "$(plutil -extract CFBundleShortVersionString' "$WORK/output" \
+  || fail 'verification accepted an app with another version'
+
 # --- An upgrade has the same signer: it meets the requirement macOS recorded for the first build.
 make_app "$WORK/next/Forge.app" 2 "$FORGE_CERTIFICATE" "$FORGE_CERTIFICATE"
 for part in '' /Contents/MacOS/forge; do
