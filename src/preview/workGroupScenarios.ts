@@ -190,6 +190,7 @@ export function configureWorkGroupScenario(name: string, api: ForgeApi, groupsAp
         ? {
             repository: request.git?.repository ?? '',
             installation: { executable: '/preview/bin/claude', version: '2.1.336' },
+            authentication: { kind: 'subscription', source: null },
             hooks: ['PreToolUse (Bash): ./scripts/guard.sh'],
             mcp_servers: [{ name: 'docs', status: 'connected', source: 'project' }],
             skills: ['tdd', 'code-review', 'ponytail-review'],

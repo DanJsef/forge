@@ -21,6 +21,7 @@ function fakeApi() {
     claudeCodePreflight: vi.fn(async (): Promise<ClaudeCodePreflight> => ({
       repository: '/tmp/scratch',
       installation: local,
+      authentication: null,
       hooks: ['PreToolUse (Bash): ./guard.sh'],
       mcp_servers: [{ name: 'docs', status: 'connected', source: 'project' }],
       skills: ['tdd', 'grilling'],

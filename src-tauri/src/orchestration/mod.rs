@@ -47,8 +47,8 @@ mod native_process;
 pub use installations::{NativeInstallation, NativeRuntimeSettings};
 mod claude_code;
 pub use claude_code::{
-    ClaudeCodeInstallation, ClaudeCodeMcpServer, ClaudeCodeModel, ClaudeCodePreflight, ClaudeCodeSettings,
-    ClaudeCodeStep,
+    ClaudeCodeAuthentication, ClaudeCodeAuthenticationKind, ClaudeCodeInstallation, ClaudeCodeMcpServer,
+    ClaudeCodeModel, ClaudeCodePreflight, ClaudeCodeSettings, ClaudeCodeStep,
 };
 mod agent_cli;
 #[cfg(all(test, unix))]

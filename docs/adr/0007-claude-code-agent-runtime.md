@@ -37,3 +37,13 @@ Every Claude Code assignment session, writer or reviewer, therefore launches wit
 ## Amendment — Forge reopens conversations of paused groups
 
 [ADR 0020](0020-paused-work-groups-survive-quitting.md) amends "Forge never resumes from them": resuming a paused work group reopens each interrupted agent's conversation from its runtime's own session file.
+
+## Amendment — any authentication Claude Code supports (FG-393)
+
+Claude Code steps run with whichever authentication the operator's own `claude` uses: a Claude subscription, an API key (including `apiKeyHelper`), a token or a cloud provider. This reverses FG-152, which put API-key authentication out of scope, and replaces "fails closed when `claude` is not signed in" above. Anthropic's [legal page](https://code.claude.com/docs/en/legal-and-compliance), read on 2026-12-30, says products that run Claude Code may not remove, disable or restrict any authentication method built into it. Forge did, by removing `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN` and by accepting only a subscription. It still never reads, stores or forwards Claude credentials itself, and never uses `--bare`.
+
+- **Environment.** Agents and command steps get Forge's own environment with the resolved `PATH`; no variable is removed.
+- **Detection.** Preflight reads the active method from the `account` in the `initialize` response and fails closed when none is configured or the fields are missing or unrecognized. It records only the kind and the source's name, never an email, organization or credential.
+- **API billing is shown, not confirmed.** `claude -p` uses an API key ahead of the subscription. Forge says so where it shows what Claude Code agents inherit, and adds no prompt.
+- **No import from the login shell.** Opened from Finder or the Dock, Forge reads only `PATH` from it. Keys and cloud settings belong in the `env` block of `~/.claude/settings.json`.
+- **Configured, not working.** Testing a credential needs a real request, so a rejected one fails on the agent's first turn.

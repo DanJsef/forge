@@ -320,10 +320,41 @@ Building requires Node 22+, Rust stable, Xcode command-line tools, and the
 repository dependencies. The packaged app's ticket-management features and CLI require none of Node, Rust,
 the repository, build tools, or network access at runtime. Pi work groups additionally
 require an installed Pi and compatible Node runtime, discovered/configured as above.
-Claude Code work groups instead require an installed, signed-in Claude Code
-(2.1.335 or newer) and no Node. Forge looks on the desktop PATH, then Homebrew,
+Claude Code work groups instead require an installed Claude Code (2.1.335 or newer)
+with [authentication set up](#claude-code-authentication), and no Node. Forge looks on the desktop PATH, then Homebrew,
 user-local and nvm global bins; multiple installations need a choice in
 Agent runtimes → Claude Code, saved in `native-runtime.json` beside the Pi selection.
+
+### Claude Code authentication
+
+Forge runs your own `claude` with whichever authentication it uses, and never reads, stores
+or forwards the credentials. Any of these work:
+
+- a Claude subscription: run `claude` in a terminal and sign in
+- an API key: `ANTHROPIC_API_KEY`, or `apiKeyHelper` in Claude Code's settings
+- a token: `ANTHROPIC_AUTH_TOKEN` or `CLAUDE_CODE_OAUTH_TOKEN`
+- a cloud provider: Amazon Bedrock, Google Cloud's Agent Platform or Microsoft Foundry
+
+**Set keys and cloud settings in Claude Code's settings, not only in your shell.** Opened from
+Finder or the Dock, Forge reads only `PATH` from your login shell, so variables exported in
+`~/.zshrc` never reach `claude`. Put them in the `env` block of `~/.claude/settings.json`:
+
+```json
+{
+  "env": {
+    "ANTHROPIC_API_KEY": "your-key"
+  }
+}
+```
+
+**An API key is used ahead of your subscription.** When both are set up, agents are billed to
+the key. Forge does not ask first, but **Check Claude Code** in Agent runtimes → Claude Code
+shows the active method and says when a key is used instead of the subscription. So do a work
+group's Details.
+
+Forge checks only that authentication is set up, not that it works. A rejected credential
+fails on the agent's first turn. Variables in Forge's own environment, including these, also
+reach command steps.
 
 ## For the operator: publish a release
 
