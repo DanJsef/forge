@@ -7,15 +7,16 @@ const cloudProviders: Record<string, string> = {
 };
 
 function authenticationLabel({ kind, source }: ClaudeCodeAuthentication) {
+  const identifier = <code>{source}</code>;
   switch (kind) {
     case 'cloud_provider':
-      return cloudProviders[source ?? ''] ?? `Cloud provider (${source})`;
+      return cloudProviders[source ?? ''] ?? <>Cloud provider ({identifier})</>;
     case 'api_key':
-      return `API key (${source})`;
+      return <>API key ({identifier})</>;
     case 'api_key_over_subscription':
-      return `API key (${source}), used instead of your Claude subscription`;
+      return <>API key ({identifier}), used instead of your Claude subscription</>;
     case 'token':
-      return `Token (${source})`;
+      return <>Token ({identifier})</>;
     case 'subscription':
       return 'Claude subscription';
   }
@@ -25,7 +26,7 @@ function authenticationLabel({ kind, source }: ClaudeCodeAuthentication) {
 export function ClaudeCodeInheritance({ report }: { report: ClaudeCodePreflight }) {
   return (
     <div role="group" aria-label="Claude Code inheritance">
-      {report.authentication && <p>{`Authentication: ${authenticationLabel(report.authentication)}`}</p>}
+      {report.authentication && <p>Authentication: {authenticationLabel(report.authentication)}</p>}
       <p>
         Claude Code agents load these in <code>{report.repository}</code>:
       </p>
