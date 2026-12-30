@@ -10,6 +10,9 @@ subtickets, comments, attachments, dependencies and labels, all stored in a
 database on your Mac. The separate `forge` CLI gives agents and scripts the same
 data as JSON.
 
+Agents can make mistakes. Check their output, including any factual claims, before you
+rely on it.
+
 ## Install
 
 Forge needs a Mac with Apple Silicon, macOS 27 or newer, and [Homebrew](https://brew.sh).
