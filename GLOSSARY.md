@@ -203,3 +203,11 @@ A ticket with no unmet blockers.
 
 **Ready**:
 A to-do ticket that is unblocked, not trashed, and belongs to a project that is not archived. Readiness is derived rather than a separate stage.
+
+**Release**:
+A published version of Forge that anyone can install. Its version number changes only when it ships.
+_Avoid_: Production build, stable version
+
+**Developer build**:
+Forge built from source ahead of the next release and installed as Forge Dev, with its own data. It and a release on the same Mac do not affect each other.
+_Avoid_: Development version, nightly, beta
